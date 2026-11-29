@@ -1,24 +1,27 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import { AuthProvider, useAuth } from "./AuthContext";
-import { autenticar } from "../services/authService";
+import { AuthProvider, MOTIVOS_CIERRE, useAuth } from "./AuthContext";
+import { autenticar, verificarSesion } from "../services/authService";
 import { CLAVE_SESION } from "../services/sesion";
 import { EVENTO_SESION_EXPIRADA } from "../services/api";
 import { crearTokenDePrueba, iniciarSesionDePrueba } from "../test/sesionDePrueba";
 
-vi.mock("../services/authService", () => ({ autenticar: vi.fn(), registrarUsuario: vi.fn() }));
+vi.mock("../services/authService", () => ({ autenticar: vi.fn(), registrarUsuario: vi.fn(), verificarSesion: vi.fn() }));
 
 const ADMIN = { id: 1, nombre: "Administrador", correo: "admin@maestros.cl", rol: "admin" };
 const CLIENTE = { id: 4, nombre: "Camila", correo: "cliente@maestros.cl", rol: "cliente" };
 
 function Panel() {
-  const { usuario, esAdmin, iniciarSesion, cerrarSesion } = useAuth();
+  const { usuario, esAdmin, verificando, motivoCierre, iniciarSesion, cerrarSesion } = useAuth();
 
   return (
     <div>
       <p data-testid="correo">{usuario ? usuario.correo : "sin sesión"}</p>
       <p data-testid="admin">{String(esAdmin)}</p>
+      <p data-testid="nombre">{usuario ? usuario.nombre : ""}</p>
+      <p data-testid="verificando">{String(verificando)}</p>
+      <p data-testid="motivo">{motivoCierre}</p>
       <button onClick={() => iniciarSesion("alguien@maestros.cl", "Clave123!")}>Entrar</button>
       <button onClick={cerrarSesion}>Salir</button>
     </div>
@@ -36,6 +39,12 @@ function renderizar() {
 describe("AuthContext", () => {
   beforeEach(() => {
     autenticar.mockReset();
+    // Por defecto el backend confirma la sesión guardada (GET /auth/me responde 200)
+    verificarSesion.mockReset();
+    verificarSesion.mockImplementation(async () => {
+      const guardada = JSON.parse(sessionStorage.getItem(CLAVE_SESION));
+      return guardada.usuario;
+    });
   });
 
   it("empieza sin sesión", () => {
@@ -170,6 +179,7 @@ describe("AuthContext", () => {
     // Assert
     expect(screen.getByTestId("correo").textContent).toBe("sin sesión");
     expect(sessionStorage.getItem(CLAVE_SESION)).toBeNull();
+    expect(screen.getByTestId("motivo").textContent).toBe(MOTIVOS_CIERRE.expirada);
   });
 
   it("cierra la sesión sola cuando vence el token", () => {
@@ -187,6 +197,86 @@ describe("AuthContext", () => {
     // Assert
     expect(screen.getByTestId("correo").textContent).toBe("sin sesión");
     vi.useRealTimers();
+  });
+
+  describe("revalidación con el backend al recargar", () => {
+    it("no consulta al backend si no hay sesión guardada", () => {
+      // Arrange + Act
+      renderizar();
+
+      // Assert
+      expect(verificarSesion).not.toHaveBeenCalled();
+      expect(screen.getByTestId("verificando").textContent).toBe("false");
+    });
+
+    it("confirma la sesión con GET /auth/me y actualiza los datos del usuario", async () => {
+      // Arrange
+      iniciarSesionDePrueba(CLIENTE);
+      verificarSesion.mockResolvedValue({ ...CLIENTE, nombre: "Camila Andrea" });
+
+      // Act
+      renderizar();
+
+      // Assert
+      expect(screen.getByTestId("verificando").textContent).toBe("true");
+      expect(await screen.findByText("Camila Andrea")).toBeInTheDocument();
+      expect(verificarSesion).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId("verificando").textContent).toBe("false");
+      expect(JSON.parse(sessionStorage.getItem(CLAVE_SESION)).usuario.nombre).toBe("Camila Andrea");
+    });
+
+    it("cierra la sesión si el backend la rechaza (token inválido o cuenta desactivada)", async () => {
+      // Arrange
+      iniciarSesionDePrueba(CLIENTE);
+      verificarSesion.mockResolvedValue(null);
+
+      // Act
+      renderizar();
+
+      // Assert
+      await waitFor(() => expect(screen.getByTestId("correo").textContent).toBe("sin sesión"));
+      expect(screen.getByTestId("motivo").textContent).toBe(MOTIVOS_CIERRE.invalida);
+      expect(sessionStorage.getItem(CLAVE_SESION)).toBeNull();
+    });
+
+    it("cierra la sesión si el administrador le cambió el rol", async () => {
+      // Arrange
+      iniciarSesionDePrueba(CLIENTE);
+      verificarSesion.mockResolvedValue({ ...CLIENTE, rol: "vendedor" });
+
+      // Act
+      renderizar();
+
+      // Assert
+      await waitFor(() => expect(screen.getByTestId("correo").textContent).toBe("sin sesión"));
+      expect(screen.getByTestId("motivo").textContent).toBe(MOTIVOS_CIERRE.permisos);
+    });
+
+    it("mantiene la sesión si el backend no responde", async () => {
+      // Arrange
+      iniciarSesionDePrueba(CLIENTE);
+      verificarSesion.mockRejectedValue(new Error("No pudimos conectar con el servidor."));
+
+      // Act
+      renderizar();
+
+      // Assert
+      await waitFor(() => expect(screen.getByTestId("verificando").textContent).toBe("false"));
+      expect(screen.getByTestId("correo").textContent).toBe("cliente@maestros.cl");
+    });
+
+    it("un cierre manual no deja mensaje de motivo", async () => {
+      // Arrange
+      iniciarSesionDePrueba(CLIENTE);
+      renderizar();
+      await waitFor(() => expect(screen.getByTestId("verificando").textContent).toBe("false"));
+
+      // Act
+      await userEvent.click(screen.getByRole("button", { name: "Salir" }));
+
+      // Assert
+      expect(screen.getByTestId("motivo").textContent).toBe("");
+    });
   });
 
   it("useAuth funciona sin provider y entrega una sesión vacía", () => {

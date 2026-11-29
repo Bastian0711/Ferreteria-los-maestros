@@ -60,18 +60,18 @@ describe("App - rutas", () => {
     expect(screen.getByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
   });
 
-  it("lleva a la portada si un cliente intenta entrar al panel", () => {
+  it("lleva a la portada si un cliente intenta entrar al panel", async () => {
     // Arrange
     iniciarSesionDePrueba(CLIENTE);
 
     // Act
     abrir("/admin");
 
-    // Assert
-    expect(screen.getByRole("heading", { level: 1, name: "Ferretería Los Maestros" })).toBeInTheDocument();
+    // Assert: primero se confirma la sesión con el backend y luego redirige
+    expect(await screen.findByRole("heading", { level: 1, name: "Ferretería Los Maestros" })).toBeInTheDocument();
   });
 
-  it("deja entrar al administrador al resumen", () => {
+  it("deja entrar al administrador al resumen", async () => {
     // Arrange
     iniciarSesionDePrueba(ADMIN);
 
@@ -79,7 +79,7 @@ describe("App - rutas", () => {
     abrir("/admin");
 
     // Assert
-    expect(screen.getByRole("heading", { level: 1, name: "Resumen" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Resumen" })).toBeInTheDocument();
   });
 
   it("muestra el formulario de registro en /registro", () => {

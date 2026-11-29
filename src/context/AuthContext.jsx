@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { autenticar, registrarUsuario } from "../services/authService";
+import { autenticar, registrarUsuario, verificarSesion } from "../services/authService";
 import { borrarSesion, guardarSesion, leerSesion, vencimientoToken } from "../services/sesion";
 import { EVENTO_SESION_EXPIRADA } from "../services/api";
 
@@ -7,6 +7,8 @@ const AuthContext = createContext({
   usuario: null,
   token: null,
   esAdmin: false,
+  verificando: false,
+  motivoCierre: "",
   iniciarSesion: async () => null,
   registrar: async () => null,
   cerrarSesion: () => {},
@@ -15,19 +17,74 @@ const AuthContext = createContext({
 // Mayor espera que acepta setTimeout (unos 24 días)
 const ESPERA_MAXIMA = 2147483647;
 
+// eslint-disable-next-line react/only-export-components
+export const MOTIVOS_CIERRE = {
+  expirada: "Tu sesión expiró. Inicia sesión nuevamente.",
+  invalida: "Tu sesión ya no es válida. Inicia sesión nuevamente.",
+  permisos: "Tus permisos cambiaron. Inicia sesión nuevamente para continuar.",
+};
+
 export function AuthProvider(props) {
   const [sesion, setSesion] = useState(leerSesion);
+  // Si al cargar la página hay una sesión guardada, primero se confirma con el backend
+  const [verificando, setVerificando] = useState(() => sesion !== null);
+  const [motivoCierre, setMotivoCierre] = useState("");
 
   function cerrarSesion() {
     borrarSesion();
     setSesion(null);
+    setMotivoCierre("");
   }
+
+  // Cierre que no pidió el usuario: se guarda el motivo para mostrarlo en el login
+  function cerrarPorMotivo(motivo) {
+    borrarSesion();
+    setSesion(null);
+    setMotivoCierre(motivo);
+  }
+
+  // Revalidación al recargar: GET /auth/me con el token guardado.
+  // - 200 con el mismo rol: la sesión sigue y se actualizan los datos del usuario.
+  // - 200 con otro rol (el admin lo cambió): se cierra, porque el token trae el rol antiguo.
+  // - 401/403 (token inválido o cuenta desactivada): se cierra.
+  // - Sin conexión: se mantiene; si el token no sirve, la próxima petición recibirá 401.
+  useEffect(() => {
+    const guardada = leerSesion();
+    if (!guardada) return undefined;
+    let vigente = true;
+    verificarSesion()
+      .then((usuario) => {
+        if (!vigente) return;
+        if (!usuario) {
+          cerrarPorMotivo(MOTIVOS_CIERRE.invalida);
+          return;
+        }
+        // Mientras se esperaba la respuesta, la sesión pudo cerrarse o cambiar: no se restaura
+        const actual = leerSesion();
+        if (!actual || actual.token !== guardada.token) return;
+        if (usuario.rol !== guardada.usuario.rol) {
+          cerrarPorMotivo(MOTIVOS_CIERRE.permisos);
+          return;
+        }
+        const actualizada = { token: guardada.token, usuario };
+        guardarSesion(actualizada);
+        setSesion(actualizada);
+      })
+      .catch(() => {
+        // El backend no respondió: se conserva la sesión guardada
+      })
+      .finally(() => {
+        if (vigente) setVerificando(false);
+      });
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   // El cliente Axios avisa cuando el backend responde 401 con un token: se cierra la sesión
   useEffect(() => {
     function alExpirar() {
-      borrarSesion();
-      setSesion(null);
+      cerrarPorMotivo(MOTIVOS_CIERRE.expirada);
     }
     window.addEventListener(EVENTO_SESION_EXPIRADA, alExpirar);
     return () => window.removeEventListener(EVENTO_SESION_EXPIRADA, alExpirar);
@@ -39,10 +96,7 @@ export function AuthProvider(props) {
     const vencimiento = vencimientoToken(sesion.token);
     if (vencimiento === null) return undefined;
     const espera = Math.min(Math.max(vencimiento - Date.now(), 0), ESPERA_MAXIMA);
-    const temporizador = setTimeout(() => {
-      borrarSesion();
-      setSesion(null);
-    }, espera);
+    const temporizador = setTimeout(() => cerrarPorMotivo(MOTIVOS_CIERRE.expirada), espera);
     return () => clearTimeout(temporizador);
   }, [sesion]);
 
@@ -52,6 +106,8 @@ export function AuthProvider(props) {
     if (!nueva) return null;
     guardarSesion(nueva);
     setSesion(nueva);
+    setMotivoCierre("");
+    setVerificando(false);
     return nueva.usuario;
   }
 
@@ -60,6 +116,8 @@ export function AuthProvider(props) {
     const nueva = await registrarUsuario(datos);
     guardarSesion(nueva);
     setSesion(nueva);
+    setMotivoCierre("");
+    setVerificando(false);
     return nueva.usuario;
   }
 
@@ -69,6 +127,8 @@ export function AuthProvider(props) {
     usuario,
     token: sesion ? sesion.token : null,
     esAdmin: Boolean(usuario && usuario.rol === "admin"),
+    verificando,
+    motivoCierre,
     iniciarSesion,
     registrar,
     cerrarSesion,

@@ -8,7 +8,7 @@ import { registrarUsuario } from "../services/authService";
 import { CLAVE_SESION } from "../services/sesion";
 import { crearTokenDePrueba } from "../test/sesionDePrueba";
 
-vi.mock("../services/authService", () => ({ autenticar: vi.fn(), registrarUsuario: vi.fn() }));
+vi.mock("../services/authService", () => ({ autenticar: vi.fn(), registrarUsuario: vi.fn(), verificarSesion: vi.fn() }));
 
 const NUEVA = { id: 7, nombre: "Ana", apellidos: "Pérez Soto", correo: "ana@correo.cl", rol: "cliente" };
 

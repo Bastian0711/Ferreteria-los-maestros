@@ -91,4 +91,17 @@ describe("RutaProtegida", () => {
     // Assert
     expect(screen.getByText("Pantalla de inicio")).toBeInTheDocument();
   });
+
+  it("mientras se verifica la sesión con el backend no muestra el contenido ni redirige", () => {
+    // Arrange
+    useAuth.mockReturnValue({ usuario: { rol: "admin" }, verificando: true });
+
+    // Act
+    renderizar("admin");
+
+    // Assert
+    expect(screen.getByRole("status")).toHaveTextContent("Verificando tu sesión");
+    expect(screen.queryByText("Contenido protegido")).not.toBeInTheDocument();
+    expect(screen.queryByText("Pantalla de login")).not.toBeInTheDocument();
+  });
 });

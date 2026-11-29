@@ -48,3 +48,17 @@ export async function registrarUsuario(datos) {
   }
   return sesion;
 }
+
+// GET /auth/me: el backend confirma que el token sigue siendo válido y entrega los datos actuales.
+// Devuelve el usuario, null si el backend rechaza la sesión (401 o 403), o lanza un error si no responde.
+export async function verificarSesion() {
+  try {
+    const { data } = await apiUsuarios.get("/auth/me");
+    return adaptarUsuario(data);
+  } catch (error) {
+    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
+      return null;
+    }
+    throw new Error(mensajeDeError(error, "No pudimos verificar la sesión."));
+  }
+}

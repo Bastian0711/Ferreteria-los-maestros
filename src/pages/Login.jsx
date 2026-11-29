@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Alert } from "react-bootstrap";
 import FormularioLogin from "../components/organisms/FormularioLogin";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 import { useAuth } from "../context/AuthContext";
@@ -17,7 +18,7 @@ function Login() {
   useTituloPagina("Iniciar sesión");
   const navigate = useNavigate();
   const location = useLocation();
-  const { iniciarSesion } = useAuth();
+  const { iniciarSesion, motivoCierre } = useAuth();
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
 
@@ -44,6 +45,11 @@ function Login() {
   return (
     <PlantillaPublica>
       <div className="py-5">
+        {motivoCierre && (
+          <Alert variant="warning" className="mx-auto mb-4" style={{ maxWidth: 480 }}>
+            {motivoCierre}
+          </Alert>
+        )}
         <FormularioLogin onLogin={manejarLogin} error={error} cargando={cargando} />
       </div>
     </PlantillaPublica>

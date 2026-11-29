@@ -27,6 +27,20 @@ afterEach(() => {
 
 // En las pruebas, los servicios no llaman al backend: usan la base simulada (ver test/serviciosSimulados.js).
 // Las pruebas de los servicios reales los cargan con vi.importActual.
+// Al recargar, AuthContext revalida la sesión con GET /auth/me. En las pruebas el "backend"
+// confirma la sesión guardada tal cual; las pruebas de AuthContext cambian este comportamiento.
+vi.mock("./services/authService", async (importOriginal) => {
+  const real = await importOriginal()
+  const { leerSesion } = await import("./services/sesion")
+  return {
+    ...real,
+    verificarSesion: vi.fn(async () => {
+      const sesion = leerSesion()
+      return sesion ? sesion.usuario : null
+    }),
+  }
+})
+
 vi.mock("./services/productosService", async (importOriginal) => {
   const real = await importOriginal()
   const { productosSimulados } = await import("./test/serviciosSimulados")

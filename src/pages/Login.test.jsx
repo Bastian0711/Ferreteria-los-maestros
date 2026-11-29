@@ -9,7 +9,7 @@ import { CLAVE_SESION } from "../services/sesion";
 import { crearTokenDePrueba } from "../test/sesionDePrueba";
 
 // Se simula el servicio: la página no llama al backend real durante la prueba
-vi.mock("../services/authService", () => ({ autenticar: vi.fn(), registrarUsuario: vi.fn() }));
+vi.mock("../services/authService", () => ({ autenticar: vi.fn(), registrarUsuario: vi.fn(), verificarSesion: vi.fn() }));
 
 const ADMIN = { id: 1, nombre: "Administrador", correo: "admin@maestros.cl", rol: "admin" };
 const CLIENTE = { id: 4, nombre: "Camila", correo: "cliente@maestros.cl", rol: "cliente" };
@@ -57,7 +57,7 @@ describe("Login", () => {
     renderizar();
 
     // Act
-    await iniciar("admin@maestros.cl", "Admin123!");
+    await iniciar("admin@maestros.cl", "AdminPrueba1!");
 
     // Assert
     expect(await screen.findByText("Pantalla de admin")).toBeInTheDocument();
@@ -69,7 +69,7 @@ describe("Login", () => {
     renderizar();
 
     // Act
-    await iniciar("cliente@maestros.cl", "Cliente123!");
+    await iniciar("cliente@maestros.cl", "ClientePrueba1!");
 
     // Assert
     expect(await screen.findByText("Pantalla de catálogo")).toBeInTheDocument();
@@ -81,7 +81,7 @@ describe("Login", () => {
     renderizar();
 
     // Act
-    await iniciar("cliente@maestros.cl", "Cliente123!");
+    await iniciar("cliente@maestros.cl", "ClientePrueba1!");
     await screen.findByText("Pantalla de catálogo");
 
     // Assert
@@ -94,7 +94,7 @@ describe("Login", () => {
     renderizar();
 
     // Act
-    await iniciar("cliente@maestros.cl", "Cliente123!");
+    await iniciar("cliente@maestros.cl", "ClientePrueba1!");
 
     // Assert
     expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos conectar con el servidor");
@@ -106,7 +106,7 @@ describe("Login", () => {
     renderizar();
 
     // Act
-    await iniciar("cliente@maestros.cl", "Cliente123!");
+    await iniciar("cliente@maestros.cl", "ClientePrueba1!");
 
     // Assert
     expect(await screen.findByRole("button", { name: "Ingresando..." })).toBeDisabled();
