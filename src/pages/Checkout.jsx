@@ -52,7 +52,7 @@ function Checkout() {
       setConfirmada(true);
       limpiar();
       recargar(); // el stock cambió en el servidor
-      navigate(`/pedido/${pedido.numero}`);
+      navigate(`/pedido/${pedido.numero}`, { state: { recienCreada: true } });
     } catch (error) {
       // Por ejemplo, 409: otro cliente compró antes y ya no alcanza el stock.
       // El carrito se conserva para poder ajustar y reintentar.

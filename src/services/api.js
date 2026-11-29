@@ -46,15 +46,20 @@ export const apiCatalogo = crearClienteApi(
   import.meta.env.VITE_API_CATALOGO || "http://localhost:8082/api/v1"
 );
 
-// Convierte un error de Axios en un mensaje para mostrar en pantalla
+// Convierte un error de Axios en un mensaje para mostrar en pantalla.
+// - Validación (@Valid): el backend envía "Datos invalidos." y detalles "campo: mensaje" → solo los mensajes.
+// - Reglas de negocio (por ejemplo, 409 sin stock): mensaje + detalles completos, para saber qué producto falta.
 export function mensajeDeError(error, porDefecto = "Ocurrió un error. Inténtalo nuevamente.") {
   if (!error || !error.response) {
     return "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo nuevamente.";
   }
   const datos = error.response.data || {};
-  if (Array.isArray(datos.detalles) && datos.detalles.length > 0) {
-    // El backend envía "campo: mensaje"; se muestra solo el mensaje
-    return datos.detalles.map((detalle) => String(detalle).replace(/^[^:]+:\s*/, "")).join(" ");
+  const detalles = Array.isArray(datos.detalles) ? datos.detalles.filter(Boolean).map(String) : [];
+  if (detalles.length === 0) {
+    return datos.mensaje || porDefecto;
   }
-  return datos.mensaje || porDefecto;
+  if (/^datos inv[aá]lidos/i.test(datos.mensaje || "")) {
+    return detalles.map((detalle) => detalle.replace(/^[^:]+:\s*/, "")).join(" ");
+  }
+  return `${datos.mensaje || porDefecto} ${detalles.join(". ")}.`;
 }

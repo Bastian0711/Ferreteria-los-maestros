@@ -21,6 +21,8 @@ function ResultadoPedido() {
   const { recargar } = useCatalogo();
 
   const esError = numero === "error";
+  // Recién confirmada desde el checkout se muestra el mensaje de éxito; desde el historial, solo el detalle
+  const recienCreada = Boolean(location.state && location.state.recienCreada);
   const debeCargar = !esError && Boolean(usuario);
   const [resultado, setResultado] = useState({ cargando: debeCargar, pedido: null });
   const [aviso, setAviso] = useState(null);
@@ -104,13 +106,17 @@ function ResultadoPedido() {
   return (
     <PlantillaPublica>
       <Container className="py-4">
-        <div className="text-center mb-4">
-          <p className="display-4 text-success mb-0" aria-hidden="true">✓</p>
-          <h1 className="h3">¡Solicitud registrada!</h1>
-          <p className="lead mb-0">
-            Tu número de solicitud es <strong>{pedido.numero}</strong>
-          </p>
-        </div>
+        {recienCreada ? (
+          <div className="text-center mb-4">
+            <p className="display-4 text-success mb-0" aria-hidden="true">✓</p>
+            <h1 className="h3">¡Solicitud registrada!</h1>
+            <p className="lead mb-0">
+              Tu número de solicitud es <strong>{pedido.numero}</strong>
+            </p>
+          </div>
+        ) : (
+          <h1 className="h3 mb-4">Solicitud {pedido.numero}</h1>
+        )}
 
         {aviso && (
           <Alert variant={aviso.variante} dismissible onClose={() => setAviso(null)}>

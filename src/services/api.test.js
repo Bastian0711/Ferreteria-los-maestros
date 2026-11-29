@@ -81,6 +81,24 @@ describe("api", () => {
     expect(mensajeDeError(error)).toBe("formato no valido");
   });
 
+  it("mensajeDeError conserva el detalle completo cuando falta stock (409)", () => {
+    // Arrange
+    const error = {
+      response: {
+        status: 409,
+        data: {
+          mensaje: "No hay stock suficiente para completar el pedido.",
+          detalles: ["MC001 Cemento Polpaico 25 kg: pediste 50, hay 12"],
+        },
+      },
+    };
+
+    // Act + Assert
+    expect(mensajeDeError(error)).toBe(
+      "No hay stock suficiente para completar el pedido. MC001 Cemento Polpaico 25 kg: pediste 50, hay 12."
+    );
+  });
+
   it("mensajeDeError usa el texto por defecto si el backend no envía mensaje", () => {
     // Arrange + Act + Assert
     expect(mensajeDeError({ response: { status: 500, data: {} } }, "Falló")).toBe("Falló");

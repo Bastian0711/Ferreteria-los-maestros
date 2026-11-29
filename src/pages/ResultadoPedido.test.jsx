@@ -3,15 +3,15 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import ResultadoPedido from "./ResultadoPedido";
 import { AuthProvider } from "../context/AuthContext";
-import { reiniciarBase } from "../data/baseDatos";
-import { crearPedido } from "../services/pedidosService";
+import { reiniciarBase, crearPedido, obtenerProducto } from "../data/baseDatos";
 import { iniciarSesionDePrueba } from "../test/sesionDePrueba";
 
 const DATOS_CLIENTE = { nombre: "Camila", apellidos: "Soto Reyes", correo: "camila@correo.cl" };
-const USUARIO_2 = { id: 2, nombre: "Carlos", rol: "cliente", cuentaCorriente: true };
-const USUARIO_3 = { id: 3, nombre: "Camila", rol: "cliente", cuentaCorriente: false };
+const CONTRATISTA = { id: 2, nombre: "Carlos", apellidos: "Maturana", correo: "contratista@maestros.cl", rol: "contratista", cuentaCorriente: true };
+const CLIENTE = { id: 3, nombre: "Camila", apellidos: "Soto Reyes", correo: "cliente@maestros.cl", rol: "cliente", cuentaCorriente: false };
 const ADMIN = { id: 1, nombre: "Administrador", rol: "admin", cuentaCorriente: false };
 
+// Crea el pedido directo en la base simulada (como si ya existiera en el servidor)
 function crear(usuario, entrega = { tipo: "retiro" }) {
   return crearPedido({
     usuario,
@@ -21,10 +21,6 @@ function crear(usuario, entrega = { tipo: "retiro" }) {
   });
 }
 
-function iniciarSesionComo(usuario) {
-  iniciarSesionDePrueba(usuario);
-}
-
 function renderizar(entrada) {
   return render(
     <AuthProvider>
@@ -32,7 +28,7 @@ function renderizar(entrada) {
         <Routes>
           <Route path="/pedido/:numero" element={<ResultadoPedido />} />
           <Route path="/catalogo" element={<p>Pantalla de catálogo</p>} />
-          <Route path="/checkout" element={<p>Pantalla de checkout</p>} />
+          <Route path="/carrito" element={<p>Pantalla de carrito</p>} />
         </Routes>
       </MemoryRouter>
     </AuthProvider>
@@ -45,58 +41,73 @@ describe("ResultadoPedido", () => {
     reiniciarBase();
   });
 
-  it("muestra el número, el estado y el total de una solicitud exitosa", () => {
+  it("muestra el número, el estado y el total de una solicitud propia", async () => {
     // Arrange
-    const pedido = crear(null);
+    const pedido = crear(CLIENTE);
+    iniciarSesionDePrueba(CLIENTE);
 
-    // Act
-    renderizar(`/pedido/${pedido.numero}`);
+    // Act: llega desde el checkout recién confirmada
+    renderizar({ pathname: `/pedido/${pedido.numero}`, state: { recienCreada: true } });
 
     // Assert
-    expect(screen.getByRole("heading", { name: "¡Solicitud registrada!" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "¡Solicitud registrada!" })).toBeInTheDocument();
     expect(screen.getByText("FM-00001")).toBeInTheDocument();
     expect(screen.getByText("Pendiente")).toBeInTheDocument();
     expect(screen.getAllByText("$14.980")).toHaveLength(2);
   });
 
-  it("actualiza el título de la página con el número de solicitud", () => {
+  it("actualiza el título de la página con el número de solicitud", async () => {
     // Arrange
-    const pedido = crear(null);
+    const pedido = crear(CLIENTE);
+    iniciarSesionDePrueba(CLIENTE);
 
     // Act
     renderizar(`/pedido/${pedido.numero}`);
+    await screen.findByRole("heading", { name: "Solicitud FM-00001" });
 
     // Assert
     expect(document.title).toBe("Solicitud FM-00001 | Ferretería Los Maestros");
   });
 
-  it("muestra el pago pendiente a fin de mes de un cliente con cuenta corriente", () => {
+  it("muestra el pago pendiente a fin de mes del contratista", async () => {
     // Arrange
-    const pedido = crear(USUARIO_2);
-    iniciarSesionComo(USUARIO_2);
+    const pedido = crear(CONTRATISTA);
+    iniciarSesionDePrueba(CONTRATISTA);
 
     // Act
     renderizar(`/pedido/${pedido.numero}`);
 
     // Assert
-    expect(screen.getByText("Pago pendiente a fin de mes")).toBeInTheDocument();
+    expect(await screen.findByText("Pago pendiente a fin de mes")).toBeInTheDocument();
   });
 
-  it("muestra la dirección cuando la entrega es por despacho", () => {
+  it("muestra la dirección cuando la entrega es por despacho", async () => {
     // Arrange
-    const pedido = crear(null, { tipo: "despacho", direccion: "Av. Siempre Viva 123" });
+    const pedido = crear(CLIENTE, { tipo: "despacho", direccion: "Av. Siempre Viva 123" });
+    iniciarSesionDePrueba(CLIENTE);
 
     // Act
     renderizar(`/pedido/${pedido.numero}`);
 
     // Assert
-    expect(screen.getByText("Despacho a domicilio: Av. Siempre Viva 123")).toBeInTheDocument();
+    expect(await screen.findByText("Despacho a domicilio: Av. Siempre Viva 123")).toBeInTheDocument();
   });
 
-  it("no deja que un cliente vea la solicitud de otro cliente", () => {
+  it("no deja que un cliente vea la solicitud de otro cliente", async () => {
     // Arrange
-    const pedido = crear(USUARIO_2);
-    iniciarSesionComo(USUARIO_3);
+    const pedido = crear(CONTRATISTA);
+    iniciarSesionDePrueba(CLIENTE);
+
+    // Act
+    renderizar(`/pedido/${pedido.numero}`);
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Solicitud no encontrada" })).toBeInTheDocument();
+  });
+
+  it("no muestra la solicitud sin iniciar sesión", () => {
+    // Arrange
+    const pedido = crear(CONTRATISTA);
 
     // Act
     renderizar(`/pedido/${pedido.numero}`);
@@ -105,35 +116,42 @@ describe("ResultadoPedido", () => {
     expect(screen.getByRole("heading", { name: "Solicitud no encontrada" })).toBeInTheDocument();
   });
 
-  it("no deja ver la solicitud de un cliente registrado sin iniciar sesión", () => {
+  it("deja que el administrador vea cualquier solicitud", async () => {
     // Arrange
-    const pedido = crear(USUARIO_2);
+    const pedido = crear(CONTRATISTA);
+    iniciarSesionDePrueba(ADMIN);
 
     // Act
     renderizar(`/pedido/${pedido.numero}`);
 
-    // Assert
-    expect(screen.getByRole("heading", { name: "Solicitud no encontrada" })).toBeInTheDocument();
+    // Assert: desde el historial no se muestra el mensaje de éxito, solo el detalle
+    expect(await screen.findByRole("heading", { name: "Solicitud FM-00001" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "¡Solicitud registrada!" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Anular solicitud" })).not.toBeInTheDocument();
   });
 
-  it("deja que el administrador vea cualquier solicitud", () => {
+  it("deja que el dueño anule una solicitud pendiente y devuelve el stock", async () => {
     // Arrange
-    const pedido = crear(USUARIO_2);
-    iniciarSesionComo(ADMIN);
-
-    // Act
+    const stockAntes = obtenerProducto("MC002").stock;
+    const pedido = crear(CLIENTE);
+    iniciarSesionDePrueba(CLIENTE);
     renderizar(`/pedido/${pedido.numero}`);
 
+    // Act
+    await userEvent.click(await screen.findByRole("button", { name: "Anular solicitud" }));
+
     // Assert
-    expect(screen.getByRole("heading", { name: "¡Solicitud registrada!" })).toBeInTheDocument();
+    expect(await screen.findByText(/Anulaste la solicitud/)).toBeInTheDocument();
+    expect(obtenerProducto("MC002").stock).toBe(stockAntes);
   });
 
   it("muestra un aviso cuando el número de solicitud no existe", async () => {
     // Arrange
+    iniciarSesionDePrueba(CLIENTE);
     renderizar("/pedido/FM-99999");
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Ir al catálogo" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Ir al catálogo" }));
 
     // Assert
     expect(screen.getByText("Pantalla de catálogo")).toBeInTheDocument();
@@ -141,11 +159,11 @@ describe("ResultadoPedido", () => {
 
   it("muestra el motivo del error recibido desde el checkout", () => {
     // Arrange + Act
-    renderizar({ pathname: "/pedido/error", state: { motivo: "Stock insuficiente de Cemento." } });
+    renderizar({ pathname: "/pedido/error", state: { motivo: "No hay stock suficiente para completar el pedido." } });
 
     // Assert
     expect(screen.getByRole("heading", { name: "No pudimos registrar tu solicitud" })).toBeInTheDocument();
-    expect(screen.getByText("Stock insuficiente de Cemento.")).toBeInTheDocument();
+    expect(screen.getByText("No hay stock suficiente para completar el pedido.")).toBeInTheDocument();
   });
 
   it("muestra un mensaje por defecto cuando el error no trae motivo", () => {
@@ -156,14 +174,14 @@ describe("ResultadoPedido", () => {
     expect(screen.getByText("No pudimos registrar tu solicitud. Inténtalo nuevamente.")).toBeInTheDocument();
   });
 
-  it("vuelve al checkout con el botón Reintentar", async () => {
+  it("vuelve al carrito para revisar la solicitud después de un error", async () => {
     // Arrange
     renderizar("/pedido/error");
 
     // Act
-    await userEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Revisar mi solicitud" }));
 
     // Assert
-    expect(screen.getByText("Pantalla de checkout")).toBeInTheDocument();
+    expect(screen.getByText("Pantalla de carrito")).toBeInTheDocument();
   });
 });
