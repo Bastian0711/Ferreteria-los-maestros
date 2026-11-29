@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { act, render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { CatalogoProvider } from "./CatalogoContext";
+import { CatalogoProvider, useCatalogo } from "./CatalogoContext";
 import { CarritoProvider, useCarrito } from "./CarritoContext";
-import { reiniciarBase } from "../data/baseDatos";
-import { actualizarProducto, eliminarProducto } from "../services/productosService";
+import { reiniciarBase, actualizarProducto, eliminarProducto } from "../data/baseDatos";
 
 // Productos de la semilla que usan estos tests:
 //   MC002: $7.490, sin oferta, stock 40.   MC001: en oferta a $5.090.
@@ -29,11 +28,18 @@ function Panel() {
   );
 }
 
+// Botón de apoyo para volver a pedir el catálogo (como hace la app después de cambios)
+function BotonRecargar() {
+  const { recargar } = useCatalogo();
+  return <button onClick={recargar}>Recargar catálogo</button>;
+}
+
 function renderizar() {
   return render(
     <CatalogoProvider>
       <CarritoProvider>
         <Panel />
+        <BotonRecargar />
       </CarritoProvider>
     </CatalogoProvider>
   );
@@ -198,18 +204,17 @@ describe("CarritoContext", () => {
     expect(texto("total")).toBe("0");
   });
 
-  it("actualiza el total cuando cambia el precio en el catálogo", async () => {
+  it("actualiza el total cuando el catálogo recargado trae un precio nuevo", async () => {
     // Arrange
     renderizar();
     await pulsar("Agregar MC002");
+    actualizarProducto("MC002", { precioVenta: 8000 });
 
     // Act
-    act(() => {
-      actualizarProducto("MC002", { precioVenta: 8000 });
-    });
+    await pulsar("Recargar catálogo");
 
     // Assert
-    expect(texto("total")).toBe("8000");
+    await waitFor(() => expect(texto("total")).toBe("8000"));
   });
 
   it("useCarrito funciona sin provider y entrega un carrito vacío", async () => {

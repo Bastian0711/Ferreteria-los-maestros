@@ -28,7 +28,7 @@ describe("validaciones", () => {
   describe("validarContrasena", () => {
     it("devuelve texto vacío cuando la contraseña es válida", () => {
       // Arrange
-      const contrasena = "Admin123!";
+      const contrasena = "AdminPrueba1!";
 
       // Act
       const error = validarContrasena(contrasena);

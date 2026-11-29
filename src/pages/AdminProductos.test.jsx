@@ -4,8 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import AdminProductos from "./AdminProductos";
 import { CatalogoProvider } from "../context/CatalogoContext";
 import { AuthProvider } from "../context/AuthContext";
-import { reiniciarBase } from "../data/baseDatos";
-import { obtenerProducto } from "../services/productosService";
+import { reiniciarBase, obtenerProducto } from "../data/baseDatos";
 
 function renderizar() {
   return render(
@@ -51,8 +50,8 @@ describe("AdminProductos", () => {
     await userEvent.click(within(dialogo).getByRole("button", { name: "Crear producto" }));
 
     // Assert
+    expect(await screen.findByText('Producto "Producto de prueba" creado.')).toBeInTheDocument();
     expect(obtenerProducto("ZZ900")).toBeDefined();
-    expect(screen.getByText('Producto "Producto de prueba" creado.')).toBeInTheDocument();
     expect(screen.getByText("ZZ900")).toBeInTheDocument();
   });
 
@@ -72,7 +71,7 @@ describe("AdminProductos", () => {
     await userEvent.click(within(dialogo).getByRole("button", { name: "Crear producto" }));
 
     // Assert
-    expect(screen.getByText("Ya existe un producto con el código MC001.")).toBeInTheDocument();
+    expect(await screen.findByText("Ya existe un producto con el código MC001.")).toBeInTheDocument();
   });
 
   it("edita un producto existente", async () => {
@@ -88,8 +87,8 @@ describe("AdminProductos", () => {
     await userEvent.click(within(dialogo).getByRole("button", { name: "Guardar cambios" }));
 
     // Assert
+    expect(await screen.findByText(/actualizado\./)).toBeInTheDocument();
     expect(obtenerProducto("MC001").stock).toBe(33);
-    expect(screen.getByText(/actualizado\./)).toBeInTheDocument();
   });
 
   it("pide confirmación y elimina el producto", async () => {
@@ -103,9 +102,9 @@ describe("AdminProductos", () => {
     await userEvent.click(within(dialogo).getByRole("button", { name: "Eliminar" }));
 
     // Assert
+    expect(await screen.findByText(/eliminado\./)).toBeInTheDocument();
     expect(obtenerProducto("MC001")).toBeUndefined();
     expect(screen.queryByText("MC001")).not.toBeInTheDocument();
-    expect(screen.getByText(/eliminado\./)).toBeInTheDocument();
   });
 
   it("no elimina nada si se cancela la confirmación", async () => {

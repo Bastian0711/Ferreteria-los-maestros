@@ -20,10 +20,10 @@ describe("authService.autenticar", () => {
     apiUsuarios.post.mockResolvedValue({ data: { accessToken: "token-123", usuario: USUARIO_API } });
 
     // Act
-    const sesion = await autenticar(" admin@maestros.cl ", "Admin123!");
+    const sesion = await autenticar(" admin@maestros.cl ", "AdminPrueba1!");
 
     // Assert
-    expect(apiUsuarios.post).toHaveBeenCalledWith("/auth/login", { correo: "admin@maestros.cl", password: "Admin123!" });
+    expect(apiUsuarios.post).toHaveBeenCalledWith("/auth/login", { correo: "admin@maestros.cl", password: "AdminPrueba1!" });
     expect(sesion.token).toBe("token-123");
     expect(sesion.usuario.correo).toBe("admin@maestros.cl");
   });
@@ -44,7 +44,7 @@ describe("authService.autenticar", () => {
     apiUsuarios.post.mockRejectedValue({ message: "Network Error" });
 
     // Act + Assert
-    await expect(autenticar("admin@maestros.cl", "Admin123!")).rejects.toThrow("No pudimos conectar con el servidor");
+    await expect(autenticar("admin@maestros.cl", "AdminPrueba1!")).rejects.toThrow("No pudimos conectar con el servidor");
   });
 
   it("lanza el mensaje del backend ante otros errores", async () => {
@@ -52,7 +52,7 @@ describe("authService.autenticar", () => {
     apiUsuarios.post.mockRejectedValue({ response: { status: 500, data: { mensaje: "Error interno del servidor." } } });
 
     // Act + Assert
-    await expect(autenticar("admin@maestros.cl", "Admin123!")).rejects.toThrow("Error interno del servidor.");
+    await expect(autenticar("admin@maestros.cl", "AdminPrueba1!")).rejects.toThrow("Error interno del servidor.");
   });
 });
 

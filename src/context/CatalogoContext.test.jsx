@@ -1,16 +1,11 @@
-import { act, render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { CatalogoProvider, useCatalogo } from "./CatalogoContext";
-import { reiniciarBase } from "../data/baseDatos";
-import {
-  actualizarProducto,
-  crearProducto,
-  eliminarProducto,
-} from "../services/productosService";
-import { crearPedido } from "../services/pedidosService";
+import { reiniciarBase, actualizarProducto, crearProducto, eliminarProducto } from "../data/baseDatos";
 
-// Componente de apoyo: muestra cuántos productos hay y el stock de MC001.
+// Componente de apoyo: muestra cuántos productos hay, el stock de MC001 y un botón para recargar.
 function Listado() {
-  const { productos, categorias } = useCatalogo();
+  const { productos, categorias, recargar } = useCatalogo();
   const cemento = productos.find((p) => p.codigo === "MC001");
 
   return (
@@ -18,6 +13,7 @@ function Listado() {
       <p data-testid="productos">{productos.length}</p>
       <p data-testid="categorias">{categorias.length}</p>
       <p data-testid="stock">{cemento ? cemento.stock : "no existe"}</p>
+      <button onClick={recargar}>Recargar</button>
     </div>
   );
 }
@@ -28,6 +24,11 @@ function renderizar() {
       <Listado />
     </CatalogoProvider>
   );
+}
+
+// Los cambios ocurren en el "servidor" (la base simulada) y la pantalla los ve al recargar
+async function recargar() {
+  await userEvent.click(screen.getByRole("button", { name: "Recargar" }));
 }
 
 describe("CatalogoContext", () => {
@@ -45,62 +46,41 @@ describe("CatalogoContext", () => {
     expect(screen.getByTestId("categorias").textContent).toBe("10");
   });
 
-  it("se actualiza cuando cambia el stock de un producto", () => {
+  it("muestra el stock nuevo al recargar", async () => {
     // Arrange
     renderizar();
+    actualizarProducto("MC001", { stock: 3 });
 
     // Act
-    act(() => {
-      actualizarProducto("MC001", { stock: 3 });
-    });
+    await recargar();
 
     // Assert
-    expect(screen.getByTestId("stock").textContent).toBe("3");
+    await waitFor(() => expect(screen.getByTestId("stock").textContent).toBe("3"));
   });
 
-  it("se actualiza cuando se crea un producto", () => {
+  it("muestra un producto creado al recargar", async () => {
     // Arrange
     renderizar();
+    crearProducto({ codigo: "ZZ001", nombre: "Nuevo", precioVenta: 1000, stock: 5 });
 
     // Act
-    act(() => {
-      crearProducto({ codigo: "ZZ001", nombre: "Nuevo", precioVenta: 1000, stock: 5 });
-    });
+    await recargar();
 
     // Assert
-    expect(screen.getByTestId("productos").textContent).toBe("86");
+    await waitFor(() => expect(screen.getByTestId("productos").textContent).toBe("86"));
   });
 
-  it("se actualiza cuando se elimina un producto", () => {
+  it("quita un producto eliminado al recargar", async () => {
     // Arrange
     renderizar();
+    eliminarProducto("MC001");
 
     // Act
-    act(() => {
-      eliminarProducto("MC001");
-    });
+    await recargar();
 
     // Assert
-    expect(screen.getByTestId("productos").textContent).toBe("84");
+    await waitFor(() => expect(screen.getByTestId("productos").textContent).toBe("84"));
     expect(screen.getByTestId("stock").textContent).toBe("no existe");
-  });
-
-  it("se actualiza cuando una compra descuenta stock", () => {
-    // Arrange
-    renderizar();
-    const stockAntes = Number(screen.getByTestId("stock").textContent);
-
-    // Act
-    act(() => {
-      crearPedido({
-        items: [{ codigo: "MC001", cantidad: 2 }],
-        entrega: { tipo: "retiro" },
-        datosCliente: { nombre: "Camila" },
-      });
-    });
-
-    // Assert
-    expect(screen.getByTestId("stock").textContent).toBe(String(stockAntes - 2));
   });
 
   it("useCatalogo funciona sin provider y entrega un catálogo vacío", () => {

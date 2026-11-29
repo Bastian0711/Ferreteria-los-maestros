@@ -18,7 +18,7 @@ const USUARIOS_SEMILLA = [
     nombre: "Administrador",
     apellidos: "Los Maestros",
     correo: "admin@maestros.cl",
-    contrasena: "Admin123!",
+    contrasena: "AdminPrueba1!",
     rol: "admin",
     direccion: "Av. Francisco de Aguirre 100, La Serena",
     cuentaCorriente: false,
@@ -29,7 +29,7 @@ const USUARIOS_SEMILLA = [
     nombre: "Carlos",
     apellidos: "Maturana Díaz",
     correo: "contratista@maestros.cl",
-    contrasena: "Contratista123!",
+    contrasena: "ContratistaPrueba1!",
     rol: "cliente",
     direccion: "Los Carrera 450, La Serena",
     cuentaCorriente: true,
@@ -40,7 +40,7 @@ const USUARIOS_SEMILLA = [
     nombre: "Camila",
     apellidos: "Soto Reyes",
     correo: "cliente@maestros.cl",
-    contrasena: "Cliente123!",
+    contrasena: "ClientePrueba1!",
     rol: "cliente",
     direccion: "Pasaje Los Olivos 12, Coquimbo",
     cuentaCorriente: false,
@@ -323,6 +323,20 @@ export function obtenerPedido(numero) {
 
 export function listarPedidosDeUsuario(usuarioId) {
   return copiar(estado.pedidos.filter((p) => p.usuarioId === usuarioId));
+}
+
+// Anula un pedido Pendiente y devuelve su stock (igual que ms-catalogo)
+export function anularPedido(numero) {
+  const pedido = estado.pedidos.find((p) => p.numero === numero);
+  if (!pedido) throw new Error(`No existe el pedido ${numero}.`);
+  if (pedido.estado !== ESTADOS_PEDIDO[0]) throw new Error("El pedido ya no se puede anular.");
+  for (const item of pedido.items) {
+    const producto = estado.productos.find((p) => p.codigo === item.codigo);
+    if (producto) producto.stock += item.cantidad;
+  }
+  pedido.estado = "Anulado";
+  guardar();
+  return copiar(pedido);
 }
 
 export function actualizarEstadoPedido(numero, nuevoEstado) {

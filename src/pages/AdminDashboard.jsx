@@ -22,17 +22,23 @@ function AdminDashboard() {
   const [pedidos, setPedidos] = useState([]);
   const [aviso, setAviso] = useState(null);
 
-  const cargarPedidos = useCallback(async () => {
-    try {
-      setPedidos(await listarPedidos());
-    } catch (error) {
-      setAviso({ variante: "danger", mensaje: error.message });
-    }
+  // Vuelve a pedir la lista (después de avanzar un estado)
+  const cargarPedidos = useCallback(() => {
+    return listarPedidos()
+      .then(setPedidos)
+      .catch((error) => setAviso({ variante: "danger", mensaje: error.message }));
   }, []);
 
+  // Carga inicial desde la API
   useEffect(() => {
-    cargarPedidos();
-  }, [cargarPedidos]);
+    let vigente = true;
+    listarPedidos()
+      .then((lista) => vigente && setPedidos(lista))
+      .catch((error) => vigente && setAviso({ variante: "danger", mensaje: error.message }));
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   // Avanza un paso: Pendiente → En preparación → Listo → Entregado (el backend rechaza saltos con 409)
   async function avanzar(pedido) {

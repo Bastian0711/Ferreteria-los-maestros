@@ -50,13 +50,13 @@ describe("FormularioLogin", () => {
     const onLogin = vi.fn();
     render(<FormularioLogin onLogin={onLogin} />);
     await userEvent.type(screen.getByLabelText("Correo electrónico"), "admin@maestros.cl");
-    await userEvent.type(screen.getByLabelText("Contraseña"), "Admin123!");
+    await userEvent.type(screen.getByLabelText("Contraseña"), "AdminPrueba1!");
 
     // Act
     await userEvent.click(screen.getByRole("button", { name: "Iniciar sesión" }));
 
     // Assert
-    expect(onLogin).toHaveBeenCalledWith({ correo: "admin@maestros.cl", contrasena: "Admin123!" });
+    expect(onLogin).toHaveBeenCalledWith({ correo: "admin@maestros.cl", contrasena: "AdminPrueba1!" });
   });
 
   it("muestra el error que llega por props", () => {

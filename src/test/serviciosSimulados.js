@@ -58,6 +58,7 @@ export const pedidosSimulados = {
     return esPersonal ? todos : todos.filter((p) => usuario && p.usuarioId === usuario.id);
   },
   cambiarEstadoPedido: async (numero, estado) => bd.actualizarEstadoPedido(numero, estado),
+  anularPedido: async (numero) => bd.anularPedido(numero),
   obtenerSaldo: async () => {
     const usuario = sesionActual();
     const saldo = bd.listarPedidos()

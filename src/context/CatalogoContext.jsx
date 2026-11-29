@@ -18,22 +18,34 @@ export function CatalogoProvider(props) {
   const [cargando, setCargando] = useState(() => catalogoEnCache().productos.length === 0);
   const [error, setError] = useState("");
 
-  const recargar = useCallback(async () => {
-    try {
-      const [nuevosProductos, nuevasCategorias] = await Promise.all([listarProductos(), listarCategorias()]);
-      setProductos(nuevosProductos);
-      setCategorias(nuevasCategorias);
-      setError("");
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setCargando(false);
-    }
+  // Pide productos y categorías a la API. Los setState ocurren cuando llega la respuesta.
+  const recargar = useCallback(() => {
+    return Promise.all([listarProductos(), listarCategorias()])
+      .then(([nuevosProductos, nuevasCategorias]) => {
+        setProductos(nuevosProductos);
+        setCategorias(nuevasCategorias);
+        setError("");
+      })
+      .catch((e) => setError(e.message))
+      .finally(() => setCargando(false));
   }, []);
 
+  // Carga inicial: sincroniza con el sistema externo (la API)
   useEffect(() => {
-    recargar();
-  }, [recargar]);
+    let vigente = true;
+    Promise.all([listarProductos(), listarCategorias()])
+      .then(([nuevosProductos, nuevasCategorias]) => {
+        if (!vigente) return;
+        setProductos(nuevosProductos);
+        setCategorias(nuevasCategorias);
+        setError("");
+      })
+      .catch((e) => vigente && setError(e.message))
+      .finally(() => vigente && setCargando(false));
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   return (
     <CatalogoContext.Provider value={{ productos, categorias, cargando, error, recargar }}>
