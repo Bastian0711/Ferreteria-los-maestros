@@ -52,3 +52,21 @@ vi.mock("./services/pedidosService", async (importOriginal) => {
   const { pedidosSimulados } = await import("./test/serviciosSimulados")
   return { ...real, ...pedidosSimulados }
 })
+
+// Leaflet necesita un navegador real (tamaños, canvas). En las pruebas el mapa se reemplaza por
+// contenedores simples; useMapEvents guarda los manejadores para simular un clic con simularClicMapa().
+vi.mock("react-leaflet", async () => {
+  const { createElement } = await import("react")
+  const contenedor = (props) => createElement("div", null, props.children)
+  return {
+    MapContainer: (props) => createElement("div", { "data-testid": "mapa" }, props.children),
+    TileLayer: () => null,
+    Circle: () => null,
+    CircleMarker: contenedor,
+    Popup: contenedor,
+    useMapEvents: (manejadores) => {
+      globalThis.__manejadoresMapa = manejadores
+      return null
+    },
+  }
+})

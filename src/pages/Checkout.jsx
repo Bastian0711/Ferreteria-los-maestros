@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, Container, Row, Col } from "react-bootstrap";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import PlantillaPublica from "../components/templates/PlantillaPublica";
 import FormularioCheckout from "../components/organisms/FormularioCheckout";
 import ResumenTotales from "../components/molecules/ResumenTotales";
@@ -78,12 +78,21 @@ function Checkout() {
         <Row className="g-4">
           <Col xs={12} lg={7}>
             {puedeComprar ? (
-              <FormularioCheckout
-                datosIniciales={datosIniciales}
-                cuentaCorriente={Boolean(usuario.cuentaCorriente)}
-                enviando={enviando}
-                onConfirmar={manejarConfirmar}
-              />
+              <>
+                <p className="small">
+                  ¿Pides despacho?{" "}
+                  <Link to="/cobertura" target="_blank" rel="noopener">
+                    Revisa si tu obra está dentro de la zona de despacho
+                  </Link>
+                  .
+                </p>
+                <FormularioCheckout
+                  datosIniciales={datosIniciales}
+                  cuentaCorriente={Boolean(usuario.cuentaCorriente)}
+                  enviando={enviando}
+                  onConfirmar={manejarConfirmar}
+                />
+              </>
             ) : (
               <Alert variant="warning">
                 Las cuentas de administración y venta no hacen solicitudes. Inicia sesión como cliente.

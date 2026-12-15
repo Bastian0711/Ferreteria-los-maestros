@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import Contacto from "./Contacto";
+import { renderizarPagina } from "../test/renderizarConProveedores";
 
 function renderizar() {
   return render(
@@ -34,5 +35,16 @@ describe("Contacto", () => {
 
     // Assert
     expect(screen.getByText("Gracias, Ana. Recibimos tu mensaje.")).toBeInTheDocument();
+  });
+});
+
+describe("Contacto · mapa", () => {
+  it("muestra el mapa con la zona de despacho", () => {
+    // Arrange + Act
+    renderizarPagina(<Contacto />, { ruta: "/contacto" });
+
+    // Assert
+    expect(screen.getByRole("heading", { name: "Cómo llegar y zona de despacho" })).toBeInTheDocument();
+    expect(screen.getByTestId("mapa")).toBeInTheDocument();
   });
 });
