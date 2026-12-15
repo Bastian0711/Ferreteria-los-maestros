@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import PieDePagina from "./PieDePagina";
 
@@ -20,5 +21,25 @@ describe("PieDePagina", () => {
 
     // Assert
     expect(screen.getByText(`© ${anioActual} Ferretería Los Maestros`)).toBeInTheDocument();
+  });
+
+  it("navega sin recargar cuando recibe onNavegar", async () => {
+    // Arrange
+    const onNavegar = vi.fn();
+    render(<PieDePagina onNavegar={onNavegar} />);
+
+    // Act
+    await userEvent.click(screen.getByRole("link", { name: "Blog" }));
+
+    // Assert
+    expect(onNavegar).toHaveBeenCalledWith("/blog");
+  });
+
+  it("sin onNavegar deja enlaces normales", () => {
+    // Arrange + Act
+    render(<PieDePagina />);
+
+    // Assert
+    expect(screen.getByRole("link", { name: "Zona de despacho" })).toHaveAttribute("href", "/cobertura");
   });
 });

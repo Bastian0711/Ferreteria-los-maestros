@@ -1,4 +1,4 @@
-import { Container, Navbar, Nav } from "react-bootstrap";
+import { Container, Navbar, Nav, NavDropdown } from "react-bootstrap";
 import InsigniaCarrito from "../atoms/InsigniaCarrito";
 
 function BarraNavegacion(props) {
@@ -19,7 +19,7 @@ function BarraNavegacion(props) {
   }
 
   return (
-    <Navbar bg="dark" data-bs-theme="dark" expand="md">
+    <Navbar bg="dark" data-bs-theme="dark" expand="lg">
       <Container>
         <Navbar.Brand href="/" onClick={(e) => ir(e, "/")}>
           Ferretería Los Maestros
@@ -31,6 +31,11 @@ function BarraNavegacion(props) {
             <Nav.Link href="/catalogo" onClick={(e) => ir(e, "/catalogo")}>Catálogo</Nav.Link>
             <Nav.Link href="/categorias" onClick={(e) => ir(e, "/categorias")}>Categorías</Nav.Link>
             <Nav.Link href="/ofertas" onClick={(e) => ir(e, "/ofertas")}>Ofertas</Nav.Link>
+            <NavDropdown title="Nosotros" id="menu-nosotros">
+              <NavDropdown.Item href="/nosotros" onClick={(e) => ir(e, "/nosotros")}>Quiénes somos</NavDropdown.Item>
+              <NavDropdown.Item href="/blog" onClick={(e) => ir(e, "/blog")}>Blog</NavDropdown.Item>
+              <NavDropdown.Item href="/cobertura" onClick={(e) => ir(e, "/cobertura")}>Zona de despacho</NavDropdown.Item>
+            </NavDropdown>
             <Nav.Link href="/contacto" onClick={(e) => ir(e, "/contacto")}>Contáctanos</Nav.Link>
             <Nav.Link href="/carrito" onClick={(e) => ir(e, "/carrito")}>
               Carrito
@@ -43,14 +48,17 @@ function BarraNavegacion(props) {
               </Nav.Link>
             )}
 
-            {esComprador && (
-              <Nav.Link href="/mis-pedidos" onClick={(e) => ir(e, "/mis-pedidos")}>
-                Mis solicitudes
-              </Nav.Link>
-            )}
-
             {usuario ? (
-              <Nav.Link href="/" onClick={salir}>Cerrar sesión</Nav.Link>
+              <NavDropdown title={usuario.nombre || "Mi cuenta"} id="menu-cuenta" align="end">
+                {esComprador && (
+                  <NavDropdown.Item href="/mis-pedidos" onClick={(e) => ir(e, "/mis-pedidos")}>
+                    Mis solicitudes
+                  </NavDropdown.Item>
+                )}
+                <NavDropdown.Item href="/perfil" onClick={(e) => ir(e, "/perfil")}>Mi perfil</NavDropdown.Item>
+                <NavDropdown.Divider />
+                <NavDropdown.Item href="/" onClick={salir}>Cerrar sesión</NavDropdown.Item>
+              </NavDropdown>
             ) : (
               <>
                 <Nav.Link href="/login" onClick={(e) => ir(e, "/login")}>Iniciar sesión</Nav.Link>

@@ -19,8 +19,8 @@ Arquitectura **cliente-servidor**. Este frontend (React) es el cliente y consume
 
 | Servicio | URL base | Qué usa el frontend |
 | --- | --- | --- |
-| ms-usuarios | `VITE_API_USUARIOS` (`http://3.233.70.67:8081/api/v1`) | registro, login, `/auth/me`, CRUD de usuarios y roles |
-| ms-catalogo | `VITE_API_CATALOGO` (`http://3.233.70.67:8082/api/v1`) | categorías, productos, pedidos y saldo |
+| ms-usuarios | `VITE_API_USUARIOS` (`http://100.56.42.152:8081/api/v1`) | registro, login, `/auth/me`, CRUD de usuarios y roles |
+| ms-catalogo | `VITE_API_CATALOGO` (`http://100.56.42.152:8082/api/v1`) | categorías, productos, pedidos y saldo |
 
 Los datos viven en una base PostgreSQL en Amazon RDS. El frontend nunca toca la base: solo llama a la API.
 
@@ -41,7 +41,7 @@ Los datos viven en una base PostgreSQL en Amazon RDS. El frontend nunca toca la 
    - 200 con otro rol (el admin lo cambió): se cierra la sesión y se pide entrar de nuevo.
    - 401 (token inválido o cuenta desactivada): se cierra la sesión y el login muestra el motivo.
    - Sin conexión: se conserva la sesión; si el token no sirve, la siguiente petición recibe 401.
-3. **Vencimiento:** un temporizador cierra la sesión justo cuando vence el token (2 horas).
+3. **Vencimiento:** un temporizador cierra la sesión justo cuando vence el token (2 horas). No hay renovación automática: al vencer, se vuelve a iniciar sesión.
 4. **401 en cualquier petición:** el interceptor de Axios avisa y la sesión se cierra.
 5. **Cerrar sesión:** borra la sesión guardada.
 
@@ -49,7 +49,8 @@ Los datos viven en una base PostgreSQL en Amazon RDS. El frontend nunca toca la 
 
 | Ruta | Acceso |
 | --- | --- |
-| `/`, `/catalogo`, `/ofertas`, `/categorias`, `/categoria/:id`, `/producto/:codigo`, `/carrito`, `/contacto`, `/login`, `/registro` | Públicas |
+| `/`, `/catalogo`, `/ofertas`, `/categorias`, `/categoria/:id`, `/producto/:codigo`, `/carrito`, `/contacto`, `/nosotros`, `/blog`, `/blog/:slug`, `/cobertura`, `/login`, `/registro` | Públicas |
+| `/perfil` | Con sesión (cualquier rol; edita solo sus propios datos) |
 | `/checkout`, `/pedido/:numero` | Con sesión (cliente o contratista para confirmar) |
 | `/mis-pedidos` | cliente y contratista |
 | `/admin` | admin y vendedor |
@@ -64,21 +65,26 @@ src/
 ├── components/
 │   ├── atoms/        Boton, CampoTexto, Selector, Precio, ImagenProducto...
 │   ├── molecules/    CampoFormulario, TarjetaProducto, FilaItemCarrito...
-│   ├── organisms/    FormularioLogin, GrillaProductos, TablaUsuariosAdmin, ResumenPedido...
+│   ├── organisms/    FormularioLogin, GrillaProductos, MapaCobertura, TablaUsuariosAdmin, ResumenPedido...
 │   └── templates/    PlantillaPublica, PlantillaAdmin
-├── pages/            una página por ruta (Inicio, Catalogo, Checkout, MisPedidos, AdminUsuarios...)
+├── pages/            una página por ruta (Inicio, Catalogo, Checkout, MisPedidos, Perfil, Blog, AdminUsuarios...)
 ├── context/          estado compartido: Auth (sesión), Catalogo y Carrito
 ├── services/         api (Axios), sesion, authService, productosService, pedidosService, usuariosService
 ├── routes/           RutaProtegida (acceso según sesión y rol)
 ├── hooks/            useTituloPagina
-├── utils/            funciones puras: precios, filtros, carrito, validaciones, estados del pedido
-├── data/ y test/     datos simulados usados solo por las pruebas
+├── utils/            funciones puras: precios, filtros, carrito, validaciones, cobertura, estados del pedido
+├── data/ y test/     contenido del blog y datos simulados usados por las pruebas
 ```
 
 Las dependencias van en una sola dirección: páginas → contexto → servicios → API. Los componentes solo reciben props.
 
+## Mapa y zona de despacho
+`/cobertura` y `/contacto` muestran un mapa interactivo (Leaflet + OpenStreetMap) con la ferretería en La Serena y
+el círculo de despacho (10 km). El cliente marca su dirección de obra con un clic o con la ubicación del teléfono y
+la aplicación indica si está dentro del rango (`src/utils/cobertura.js`). El checkout enlaza a esta vista.
+
 ## Tecnologías
-React 19 + Vite · React Router · React Bootstrap · Axios · Vitest + Testing Library.
+React 19 + Vite · React Router · React Bootstrap · Axios · Leaflet (react-leaflet) · Vitest + Testing Library.
 
 ## Cómo ejecutar
 ```bash
@@ -105,9 +111,10 @@ Cada archivo de código tiene su archivo de prueba al lado (Vitest + Testing Lib
 suite → caso → aserción y el patrón AAA (Arrange, Act, Assert). En las pruebas la API se reemplaza por mocks:
 no se llama a un servidor real. Los servicios reales se prueban con Axios simulado (`vi.mock("./api")`).
 
-La integración real con el backend se revisa con `pruebas/prueba_e2e.sh` del repositorio del backend y con el
-recorrido manual descrito en el documento de integración.
+La integración real con el backend se revisa con Swagger (`http://100.56.42.152:8081/swagger-ui.html` y
+`http://100.56.42.152:8082/swagger-ui.html`) y recorriendo los flujos desde la interfaz. Los resultados y la cobertura
+se registran en el documento de cobertura del testing.
 
-## Material complementario
-Carpeta de Drive con documentos del semestre (ERS y otros):
-https://drive.google.com/drive/folders/12d1VxsNbwjdU00CnV5YNr6qBEvqrS7UX
+## Documentación y video del EFT
+- **Documentación del proyecto:** https://drive.google.com/drive/folders/12d1VxsNbwjdU00CnV5YNr6qBEvqrS7UX
+- **Video de presentación EFT:** 

@@ -17,6 +17,11 @@ import Categorias from "./pages/Categorias";
 import Categoria from "./pages/Categoria";
 import MisPedidos from "./pages/MisPedidos";
 import AdminUsuarios from "./pages/AdminUsuarios";
+import Nosotros from "./pages/Nosotros";
+import Blog from "./pages/Blog";
+import EntradaBlog from "./pages/EntradaBlog";
+import Cobertura from "./pages/Cobertura";
+import Perfil from "./pages/Perfil";
 
 
 function App() {
@@ -26,6 +31,11 @@ function App() {
         <Route path="/" element={<Inicio />} />
         <Route path="/login" element={<Login />} />
         <Route path="/contacto" element={<Contacto />} />
+        <Route path="/nosotros" element={<Nosotros />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<EntradaBlog />} />
+        <Route path="/cobertura" element={<Cobertura />} />
+        <Route path="/perfil" element={<RutaProtegida><Perfil /></RutaProtegida>} />
         <Route path="/catalogo" element={<Catalogo />} />
         <Route path="/ofertas" element={<Ofertas />} />
         <Route path="/categorias" element={<Categorias />} />

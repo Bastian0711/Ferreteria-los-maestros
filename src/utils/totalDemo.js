@@ -2,7 +2,7 @@
 export function calcularTotal(lineas) {
   let total = 0;
   for (const linea of lineas) {
-    total += linea.precio; // ERROR: falta multiplicar por la cantidad
+    total += linea.precio * linea.cantidad;
   }
   return total;
 }

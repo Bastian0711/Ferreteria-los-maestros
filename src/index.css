@@ -109,3 +109,18 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* Menú principal: que cada enlace quepa en una línea (desde 992 px el menú se muestra completo) */
+.navbar .nav-link {
+  white-space: nowrap;
+}
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .navbar .navbar-brand {
+    font-size: 1.1rem;
+  }
+  .navbar .nav-link {
+    font-size: 0.9rem;
+    padding-left: 0.45rem !important;
+    padding-right: 0.45rem !important;
+  }
+}

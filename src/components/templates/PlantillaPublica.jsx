@@ -18,7 +18,7 @@ function PlantillaPublica(props) {
         onCerrarSesion={cerrarSesion}
       />
       <main>{props.children}</main>
-      <PieDePagina />
+      <PieDePagina onNavegar={navigate} />
     </>
   );
 }

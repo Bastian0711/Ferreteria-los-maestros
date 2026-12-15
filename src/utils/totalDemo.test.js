@@ -10,7 +10,6 @@ describe("calcularTotal", () => {
 
     // Act
     const total = calcularTotal(lineas);
-    //total += linea.precio * linea.cantidad;
     // Assert
     expect(total).toBe(4000); // 1000×3 + 500×2
   });
