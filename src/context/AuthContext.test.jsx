@@ -286,4 +286,44 @@ describe("AuthContext", () => {
     // Assert
     expect(screen.getByTestId("correo").textContent).toBe("sin sesión");
   });
+
+  it("actualiza los datos del usuario en la sesión sin cambiar el rol ni el token", async () => {
+    // Arrange
+    iniciarSesionDePrueba(CLIENTE);
+    const tokenAntes = JSON.parse(sessionStorage.getItem(CLAVE_SESION)).token;
+    function Editor() {
+      const { usuario, actualizarDatosUsuario } = useAuth();
+      return (
+        <div>
+          <p data-testid="nombre-editor">{usuario ? usuario.nombre : ""}</p>
+          <button onClick={() => actualizarDatosUsuario({ nombre: "Camila Andrea", rol: "admin" })}>Editar</button>
+        </div>
+      );
+    }
+    render(<AuthProvider><Editor /></AuthProvider>);
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Editar" }));
+
+    // Assert
+    expect(screen.getByTestId("nombre-editor")).toHaveTextContent("Camila Andrea");
+    const guardada = JSON.parse(sessionStorage.getItem(CLAVE_SESION));
+    expect(guardada.usuario.rol).toBe("cliente");
+    expect(guardada.token).toBe(tokenAntes);
+  });
+
+  it("actualizarDatosUsuario no hace nada sin sesión", async () => {
+    // Arrange
+    function Editor() {
+      const { usuario, actualizarDatosUsuario } = useAuth();
+      return <button onClick={() => actualizarDatosUsuario({ nombre: "X" })}>{usuario ? "con" : "sin"}</button>;
+    }
+    render(<AuthProvider><Editor /></AuthProvider>);
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "sin" }));
+
+    // Assert
+    expect(sessionStorage.getItem(CLAVE_SESION)).toBeNull();
+  });
 });

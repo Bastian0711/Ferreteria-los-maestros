@@ -11,6 +11,7 @@ const AuthContext = createContext({
   motivoCierre: "",
   iniciarSesion: async () => null,
   registrar: async () => null,
+  actualizarDatosUsuario: () => {},
   cerrarSesion: () => {},
 });
 
@@ -121,6 +122,15 @@ export function AuthProvider(props) {
     return nueva.usuario;
   }
 
+  // Después de editar el perfil: guarda los datos nuevos en la sesión (el token no cambia)
+  function actualizarDatosUsuario(datos) {
+    const actual = leerSesion();
+    if (!actual) return;
+    const actualizada = { token: actual.token, usuario: { ...actual.usuario, ...datos, rol: actual.usuario.rol } };
+    guardarSesion(actualizada);
+    setSesion(actualizada);
+  }
+
   const usuario = sesion ? sesion.usuario : null;
 
   const valor = {
@@ -131,6 +141,7 @@ export function AuthProvider(props) {
     motivoCierre,
     iniciarSesion,
     registrar,
+    actualizarDatosUsuario,
     cerrarSesion,
   };
 

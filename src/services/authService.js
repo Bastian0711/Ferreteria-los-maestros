@@ -62,3 +62,15 @@ export async function verificarSesion() {
     throw new Error(mensajeDeError(error, "No pudimos verificar la sesión."));
   }
 }
+
+// PUT /auth/password: cambia la contraseña de la propia cuenta. 204 si resulta;
+// 400 si la actual no coincide o la nueva es igual a la actual.
+export async function cambiarContrasena(actual, nueva) {
+  const errorContrasena = validarContrasena(String(nueva || ""));
+  if (errorContrasena) throw new Error(errorContrasena);
+  try {
+    await apiUsuarios.put("/auth/password", { passwordActual: actual, passwordNueva: nueva });
+  } catch (error) {
+    throw new Error(mensajeDeError(error, "No pudimos cambiar la contraseña."));
+  }
+}
