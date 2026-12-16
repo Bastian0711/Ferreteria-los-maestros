@@ -22,6 +22,9 @@ import Blog from "./pages/Blog";
 import EntradaBlog from "./pages/EntradaBlog";
 import Cobertura from "./pages/Cobertura";
 import Perfil from "./pages/Perfil";
+import AdminCategorias from "./pages/AdminCategorias";
+import AdminReportes from "./pages/AdminReportes";
+import AdminHistorialCliente from "./pages/AdminHistorialCliente";
 
 
 function App() {
@@ -48,6 +51,9 @@ function App() {
         <Route path="/registro" element={<Registro />} />
         <Route path="/admin" element={<RutaProtegida rolRequerido={["admin", "vendedor"]}><AdminDashboard /></RutaProtegida>} />
         <Route path="/admin/usuarios" element={<RutaProtegida rolRequerido="admin"><AdminUsuarios /></RutaProtegida>} />
+        <Route path="/admin/categorias" element={<RutaProtegida rolRequerido="admin"><AdminCategorias /></RutaProtegida>} />
+        <Route path="/admin/reportes" element={<RutaProtegida rolRequerido={["admin", "vendedor"]}><AdminReportes /></RutaProtegida>} />
+        <Route path="/admin/clientes/:id" element={<RutaProtegida rolRequerido={["admin", "vendedor"]}><AdminHistorialCliente /></RutaProtegida>} />
         <Route path="/mis-pedidos" element={<RutaProtegida rolRequerido={["cliente", "contratista"]}><MisPedidos /></RutaProtegida>} />
         <Route path="*" element={<NoEncontrado />} />
       </Routes>

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Alert } from "react-bootstrap";
 import { MapContainer, TileLayer, Circle, CircleMarker, Popup, useMapEvents } from "react-leaflet";
 import Boton from "../atoms/Boton";
-import { FERRETERIA, RADIO_COBERTURA_KM, revisarCobertura } from "../../utils/cobertura";
+import { FERRETERIA, RADIO_COBERTURA_KM } from "../../utils/cobertura";
+import { revisarCoberturaApi } from "../../services/coberturaService";
 
 // Escucha los clics sobre el mapa y entrega el punto marcado
 function CapturaClic(props) {
@@ -16,15 +17,27 @@ function CapturaClic(props) {
 
 // Mapa con el local, la zona de despacho y la obra que marca el cliente.
 // El cliente hace clic en el mapa o usa su ubicación actual (desde la obra, con el teléfono).
+// La respuesta (dentro o fuera) la calcula el backend: GET /api/v1/cobertura?lat=&lng=
 function MapaCobertura(props) {
+  const revisar = props.revisar || revisarCoberturaApi;
   const [obra, setObra] = useState(null);
+  const [resultado, setResultado] = useState(null);
+  const [consultando, setConsultando] = useState(false);
   const [error, setError] = useState("");
   const altura = props.altura || 360;
-  const resultado = revisarCobertura(obra);
 
-  function marcar(punto) {
+  async function marcar(punto) {
     setError("");
+    setResultado(null);
     setObra(punto);
+    setConsultando(true);
+    try {
+      setResultado(await revisar(punto));
+    } catch (fallo) {
+      setError(fallo.message);
+    } finally {
+      setConsultando(false);
+    }
   }
 
   function usarMiUbicacion() {
@@ -73,6 +86,7 @@ function MapaCobertura(props) {
         </span>
       </div>
 
+      {consultando && <p className="text-muted small" role="status">Revisando la cobertura...</p>}
       {error && <Alert variant="warning">{error}</Alert>}
       {resultado && (
         <Alert variant={resultado.dentro ? "success" : "danger"} role="status">

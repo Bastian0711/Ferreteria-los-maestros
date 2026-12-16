@@ -6,10 +6,12 @@ import Boton from "../atoms/Boton";
 import { useAuth } from "../../context/AuthContext";
 
 
-// "roles" indica quién ve cada opción. El vendedor no administra productos.
+// "roles" indica quién ve cada opción. El vendedor no administra productos, categorías ni usuarios.
 const OPCIONES_MENU = [
   { ruta: "/admin", texto: "Resumen", exacta: true },
   { ruta: "/admin/productos", texto: "Productos", roles: ["admin"] },
+  { ruta: "/admin/categorias", texto: "Categorías", roles: ["admin"] },
+  { ruta: "/admin/reportes", texto: "Reportes" },
   { ruta: "/admin/usuarios", texto: "Usuarios", roles: ["admin"] },
   { ruta: "/", texto: "Ver tienda" },
 ];
