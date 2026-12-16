@@ -11,6 +11,7 @@ export function adaptarProducto(p) {
     unidad: p.unidad,
     categoriaId: String(p.categoriaId),
     categoria: p.categoria,
+    subcategoria: p.subcategoria || "",
     precioVenta: p.precioVenta,
     precioOferta: p.precioOferta,
     oferta: Boolean(p.oferta),
@@ -38,6 +39,7 @@ export function aProductoApi(datos) {
     stockMinimo: Number(datos.stockMinimo),
     destacado: Boolean(datos.destacado),
     categoriaId: Number(datos.categoriaId),
+    subcategoria: datos.subcategoria && datos.subcategoria.trim() ? datos.subcategoria.trim() : null,
   };
 }
 
@@ -87,6 +89,19 @@ export async function actualizarProducto(codigo, datos) {
 
 export async function eliminarProducto(codigo) {
   await pedir(apiCatalogo.delete(`/productos/${codigo}`), "No pudimos eliminar el producto.");
+}
+
+// CRUD de categorías (solo admin). 409 si el nombre ya existe o si la categoría tiene productos.
+export async function crearCategoria(nombre) {
+  return adaptarCategoria(await pedir(apiCatalogo.post("/categorias", { nombre }), "No pudimos crear la categoría."));
+}
+
+export async function actualizarCategoria(id, nombre) {
+  return adaptarCategoria(await pedir(apiCatalogo.put(`/categorias/${id}`, { nombre }), "No pudimos guardar la categoría."));
+}
+
+export async function eliminarCategoria(id) {
+  await pedir(apiCatalogo.delete(`/categorias/${id}`), "No pudimos eliminar la categoría.");
 }
 
 export function precioFinal(producto) {

@@ -67,7 +67,7 @@ describe("productosService (API real)", () => {
     // Assert
     expect(cuerpo).toEqual({
       codigo: "MC099", nombre: "Prueba", marca: "X", unidad: "Unidad", precioVenta: 1000,
-      precioOferta: null, stock: 5, stockMinimo: 1, destacado: true, categoriaId: 1,
+      precioOferta: null, stock: 5, stockMinimo: 1, destacado: true, categoriaId: 1, subcategoria: null,
     });
   });
 
