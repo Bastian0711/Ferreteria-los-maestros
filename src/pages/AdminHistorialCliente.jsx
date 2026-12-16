@@ -13,7 +13,12 @@ function AdminHistorialCliente() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const nombre = location.state && location.state.nombre ? location.state.nombre : `Usuario ${id}`;
+  const estado = location.state || {};
+  const nombre = estado.nombre || `Usuario ${id}`;
+  // Se puede llegar desde Reportes o desde Usuarios: el botón vuelve a la pantalla de origen
+  const volver = estado.volver === "/admin/usuarios"
+    ? { ruta: "/admin/usuarios", texto: "Volver a usuarios" }
+    : { ruta: "/admin/reportes", texto: "Volver a reportes" };
   useTituloPagina(`Historial de ${nombre}`);
   const [pedidos, setPedidos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -36,7 +41,7 @@ function AdminHistorialCliente() {
     <PlantillaAdmin>
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <h1 className="h3 mb-0">Historial de {nombre}</h1>
-        <Boton texto="Volver a reportes" variante="outline-secondary" onClick={() => navigate("/admin/reportes")} />
+        <Boton texto={volver.texto} variante="outline-secondary" onClick={() => navigate(volver.ruta)} />
       </div>
       {error && <Alert variant="danger">{error}</Alert>}
       {cargando ? (

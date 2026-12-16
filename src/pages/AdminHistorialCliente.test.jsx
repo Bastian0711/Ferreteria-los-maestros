@@ -71,4 +71,20 @@ describe("AdminHistorialCliente", () => {
     // Assert
     expect(await screen.findByText("Solo puedes ver tus propios pedidos.")).toBeInTheDocument();
   });
+
+  it("si se llegó desde Usuarios, muestra el nombre y vuelve a Usuarios", async () => {
+    // Arrange
+    renderizarPagina(<AdminHistorialCliente />, {
+      ruta: { pathname: "/admin/clientes/3", state: { nombre: "Camila Soto", volver: "/admin/usuarios" } },
+      patron: "/admin/clientes/:id",
+      extras: [{ path: "/admin/usuarios", element: <p>Pantalla de usuarios</p> }],
+    });
+    expect(await screen.findByRole("heading", { name: "Historial de Camila Soto" })).toBeInTheDocument();
+
+    // Act
+    await userEvent.click(screen.getByRole("button", { name: "Volver a usuarios" }));
+
+    // Assert
+    expect(screen.getByText("Pantalla de usuarios")).toBeInTheDocument();
+  });
 });

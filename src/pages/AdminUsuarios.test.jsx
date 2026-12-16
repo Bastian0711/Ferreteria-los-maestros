@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { vi } from "vitest";
 import AdminUsuarios from "./AdminUsuarios";
 import { AuthProvider } from "../context/AuthContext";
@@ -180,5 +180,25 @@ describe("AdminUsuarios", () => {
 
     // Assert
     expect(await screen.findByText("No pudimos cargar los usuarios.")).toBeInTheDocument();
+  });
+
+  it("abre el historial de compras de un cliente", async () => {
+    // Arrange
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={["/admin/usuarios"]}>
+          <Routes>
+            <Route path="/admin/usuarios" element={<AdminUsuarios />} />
+            <Route path="/admin/clientes/:id" element={<p>Historial del cliente</p>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthProvider>
+    );
+
+    // Act
+    await userEvent.click(await screen.findByRole("button", { name: "Historial de Camila Soto Reyes" }));
+
+    // Assert
+    expect(screen.getByText("Historial del cliente")).toBeInTheDocument();
   });
 });

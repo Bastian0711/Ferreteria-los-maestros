@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Modal } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 import PlantillaAdmin from "../components/templates/PlantillaAdmin";
 import TablaUsuariosAdmin from "../components/organisms/TablaUsuariosAdmin";
 import FormularioUsuario from "../components/organisms/FormularioUsuario";
@@ -19,6 +20,7 @@ import {
 function AdminUsuarios() {
   useTituloPagina("Administrar usuarios");
   const { usuario: actual } = useAuth();
+  const navigate = useNavigate();
 
   const [usuarios, setUsuarios] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -122,6 +124,11 @@ function AdminUsuarios() {
           onEditar={abrir}
           onDesactivar={setPorDesactivar}
           onActivar={activar}
+          onHistorial={(u) =>
+            navigate(`/admin/clientes/${u.id}`, {
+              state: { nombre: `${u.nombre} ${u.apellidos || ""}`.trim(), volver: "/admin/usuarios" },
+            })
+          }
         />
       )}
 

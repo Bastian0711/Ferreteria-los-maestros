@@ -1,6 +1,8 @@
 import Boton from "../atoms/Boton";
 
 // Tabla de usuarios del panel. No ofrece desactivar la propia cuenta (el backend también lo impide).
+// "Historial" aparece solo para quienes compran (cliente y contratista).
+const ROLES_COMPRADORES = ["cliente", "contratista"];
 function TablaUsuariosAdmin(props) {
   const usuarios = props.usuarios || [];
 
@@ -40,6 +42,14 @@ function TablaUsuariosAdmin(props) {
                 </td>
                 <td className="text-end">
                   <div className="d-inline-flex gap-2">
+                    {props.onHistorial && ROLES_COMPRADORES.includes(usuario.rol) && (
+                      <Boton
+                        texto="Historial"
+                        variante="outline-secondary btn-sm"
+                        aria-label={`Historial de ${usuario.nombre} ${usuario.apellidos || ""}`.trim()}
+                        onClick={() => props.onHistorial(usuario)}
+                      />
+                    )}
                     <Boton
                       texto="Editar"
                       variante="outline-primary btn-sm"
