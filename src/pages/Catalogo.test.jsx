@@ -113,4 +113,19 @@ describe("Catalogo", () => {
     // Assert
     expect(screen.getByText("Pantalla de detalle")).toBeInTheDocument();
   });
+
+  it("filtra por subcategoría y la reinicia al cambiar de categoría", async () => {
+    // Arrange
+    renderizar();
+    await userEvent.selectOptions(screen.getByLabelText("Categoría"), "materiales-construccion");
+
+    // Act
+    await userEvent.selectOptions(screen.getByLabelText("Subcategoría"), "Cementos");
+
+    // Assert
+    expect(screen.getByLabelText("Subcategoría")).toHaveValue("Cementos");
+    expect(screen.getByText(/^\d+ productos?$/).textContent).toMatch(/^[1-9]/);
+    await userEvent.selectOptions(screen.getByLabelText("Categoría"), "");
+    expect(screen.getByLabelText("Subcategoría")).toHaveValue("");
+  });
 });

@@ -16,6 +16,7 @@ function FormularioProducto(props) {
   const [codigo, setCodigo] = useState(inicial ? inicial.codigo : "");
   const [nombre, setNombre] = useState(inicial ? inicial.nombre : "");
   const [categoriaId, setCategoriaId] = useState(inicial ? inicial.categoriaId : "");
+  const [subcategoria, setSubcategoria] = useState(inicial && inicial.subcategoria ? inicial.subcategoria : "");
   const [marca, setMarca] = useState(inicial ? inicial.marca : "");
   const [unidad, setUnidad] = useState(inicial ? inicial.unidad : "Unidad");
   const [precioVenta, setPrecioVenta] = useState(inicial ? String(inicial.precioVenta) : "");
@@ -38,6 +39,7 @@ function FormularioProducto(props) {
     if (!esEdicion && !codigo.trim()) nuevosErrores.codigo = "El código es obligatorio.";
     if (!nombre.trim()) nuevosErrores.nombre = "El nombre es obligatorio.";
     if (!categoriaId) nuevosErrores.categoriaId = "Selecciona una categoría.";
+    if (subcategoria.trim().length > 50) nuevosErrores.subcategoria = "La subcategoría admite hasta 50 caracteres.";
     if (precioVenta === "" || !(Number(precioVenta) > 0)) {
       nuevosErrores.precioVenta = "Ingresa un precio de venta mayor que 0.";
     }
@@ -58,6 +60,7 @@ function FormularioProducto(props) {
         codigo: codigo.trim(),
         nombre: nombre.trim(),
         categoriaId,
+        subcategoria: subcategoria.trim(),
         marca: marca.trim(),
         unidad: unidad.trim() || "Unidad",
         precioVenta: Number(precioVenta),
@@ -115,7 +118,20 @@ function FormularioProducto(props) {
             error={errores.categoriaId}
           />
         </Col>
-        <Col xs={12} md={3}>
+        <Col xs={12} md={6}>
+          <CampoFormulario
+            id="producto-subcategoria"
+            label="Subcategoría (opcional)"
+            placeholder="Ej.: Cementos, Taladros"
+            value={subcategoria}
+            onChange={(e) => setSubcategoria(e.target.value)}
+            error={errores.subcategoria}
+          />
+        </Col>
+      </Row>
+
+      <Row>
+        <Col xs={12} md={6}>
           <CampoFormulario
             id="producto-marca"
             label="Marca"
@@ -123,7 +139,7 @@ function FormularioProducto(props) {
             onChange={(e) => setMarca(e.target.value)}
           />
         </Col>
-        <Col xs={12} md={3}>
+        <Col xs={12} md={6}>
           <CampoFormulario
             id="producto-unidad"
             label="Unidad de venta"

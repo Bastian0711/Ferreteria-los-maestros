@@ -1,4 +1,4 @@
-import { filtrarProductos } from "./filtros";
+import { filtrarProductos, subcategoriasDe } from "./filtros";
 
 const PRODUCTOS = [
   { codigo: "MC001", nombre: "Cemento Polpaico gris 25 kg", marca: "Polpaico", categoriaId: "materiales" },
@@ -95,5 +95,25 @@ describe("filtrarProductos", () => {
 
     // Assert
     expect(PRODUCTOS).toEqual(copia);
+  });
+});
+
+describe("subcategorías", () => {
+  const productos = [
+    { codigo: "A", nombre: "Cemento", marca: "X", categoriaId: "1", subcategoria: "Cementos" },
+    { codigo: "B", nombre: "Mortero", marca: "X", categoriaId: "1", subcategoria: "Morteros" },
+    { codigo: "C", nombre: "Taladro", marca: "Y", categoriaId: "2", subcategoria: "Taladros" },
+    { codigo: "D", nombre: "Otro", marca: "Y", categoriaId: "2", subcategoria: "" },
+  ];
+
+  it("filtra por subcategoría", () => {
+    // Act + Assert
+    expect(filtrarProductos(productos, { subcategoria: "Morteros" }).map((p) => p.codigo)).toEqual(["B"]);
+  });
+
+  it("lista las subcategorías sin repetir, de una categoría o de todas", () => {
+    // Act + Assert
+    expect(subcategoriasDe(productos, "1")).toEqual(["Cementos", "Morteros"]);
+    expect(subcategoriasDe(productos)).toEqual(["Cementos", "Morteros", "Taladros"]);
   });
 });

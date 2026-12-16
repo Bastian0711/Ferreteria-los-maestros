@@ -125,4 +125,23 @@ describe("FormularioProducto", () => {
     expect(screen.getByText("Ya existe un producto con el código NV001.")).toBeInTheDocument();
     expect(onCancelar).toHaveBeenCalledTimes(1);
   });
+
+  it("envía la subcategoría escrita y la valida", async () => {
+    // Arrange
+    const onGuardar = vi.fn();
+    renderizar({ onGuardar });
+    await completarBasico();
+
+    // Act
+    await userEvent.type(screen.getByLabelText("Subcategoría (opcional)"), "x".repeat(51));
+    await userEvent.click(screen.getByRole("button", { name: "Crear producto" }));
+
+    // Assert
+    expect(screen.getByText("La subcategoría admite hasta 50 caracteres.")).toBeInTheDocument();
+    expect(onGuardar).not.toHaveBeenCalled();
+    await userEvent.clear(screen.getByLabelText("Subcategoría (opcional)"));
+    await userEvent.type(screen.getByLabelText("Subcategoría (opcional)"), " Maderas ");
+    await userEvent.click(screen.getByRole("button", { name: "Crear producto" }));
+    expect(onGuardar).toHaveBeenCalledWith(expect.objectContaining({ subcategoria: "Maderas" }));
+  });
 });

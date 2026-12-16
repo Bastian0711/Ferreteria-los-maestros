@@ -9,7 +9,7 @@ import Boton from "../components/atoms/Boton";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 import { useCatalogo } from "../context/CatalogoContext";
 import { useCarrito } from "../context/CarritoContext";
-import { filtrarProductos } from "../utils/filtros";
+import { filtrarProductos, subcategoriasDe } from "../utils/filtros";
 import { conStockDisponible } from "../utils/carrito";
 
 function Catalogo() {
@@ -23,16 +23,25 @@ function Catalogo() {
   const [texto, setTexto] = useState("");
 
   const [categoriaId, setCategoriaId] = useState(parametros.get("categoria") || "");
+  const [subcategoria, setSubcategoria] = useState("");
   const [aviso, setAviso] = useState(null);
 
 
   const disponibles = conStockDisponible(productos, items);
-  const filtrados = filtrarProductos(disponibles, { texto, categoriaId });
-  const hayFiltros = texto !== "" || categoriaId !== "";
+  const filtrados = filtrarProductos(disponibles, { texto, categoriaId, subcategoria });
+  const subcategorias = subcategoriasDe(productos, categoriaId);
+  const hayFiltros = texto !== "" || categoriaId !== "" || subcategoria !== "";
 
   function limpiarFiltros() {
     setTexto("");
     setCategoriaId("");
+    setSubcategoria("");
+  }
+
+  // Al cambiar de categoría, la subcategoría elegida ya no aplica
+  function cambiarCategoria(valor) {
+    setCategoriaId(valor);
+    setSubcategoria("");
   }
 
   function manejarAgregar(codigo) {
@@ -52,14 +61,24 @@ function Catalogo() {
         <h1 className="mb-3">Catálogo</h1>
 
         <Row className="g-3 align-items-end">
-          <Col xs={12} md={6}>
+          <Col xs={12} md={4}>
             <BuscadorProductos value={texto} onChange={(e) => setTexto(e.target.value)} />
           </Col>
-          <Col xs={12} md={4}>
+          <Col xs={12} sm={6} md={3}>
             <FiltroCategoria
               categorias={categorias}
               value={categoriaId}
-              onChange={(e) => setCategoriaId(e.target.value)}
+              onChange={(e) => cambiarCategoria(e.target.value)}
+            />
+          </Col>
+          <Col xs={12} sm={6} md={3}>
+            <FiltroCategoria
+              id="filtro-subcategoria"
+              label="Subcategoría"
+              placeholder="Todas las subcategorías"
+              categorias={subcategorias}
+              value={subcategoria}
+              onChange={(e) => setSubcategoria(e.target.value)}
             />
           </Col>
           <Col xs={12} md={2}>

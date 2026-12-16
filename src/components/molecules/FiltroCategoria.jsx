@@ -14,7 +14,7 @@ function FiltroCategoria(props) {
             </label>
             <Selector
                 id={props.id || "filtro-categoria"}
-                placeholder="Todas las categorías"
+                placeholder={props.placeholder || "Todas las categorías"}
                 opciones={opciones}
                 value={props.value}
                 onChange={props.onChange}
