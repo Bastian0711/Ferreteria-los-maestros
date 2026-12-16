@@ -9,6 +9,8 @@ import Boton from "../components/atoms/Boton";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 import { useCatalogo } from "../context/CatalogoContext";
 import { useCarrito } from "../context/CarritoContext";
+import { useAgregarAlCarrito } from "../hooks/useAgregarAlCarrito";
+import AvisoCarrito from "../components/organisms/AvisoCarrito";
 import { filtrarProductos, subcategoriasDe } from "../utils/filtros";
 import { conStockDisponible } from "../utils/carrito";
 
@@ -17,14 +19,14 @@ function Catalogo() {
   const navigate = useNavigate();
   const [parametros] = useSearchParams();
   const { productos, categorias, cargando, error } = useCatalogo();
-  const { agregar, items } = useCarrito();
+  const { items } = useCarrito();
+  const { agregarProducto, aviso, cerrarAviso } = useAgregarAlCarrito(productos);
 
 
   const [texto, setTexto] = useState("");
 
   const [categoriaId, setCategoriaId] = useState(parametros.get("categoria") || "");
   const [subcategoria, setSubcategoria] = useState("");
-  const [aviso, setAviso] = useState(null);
 
 
   const disponibles = conStockDisponible(productos, items);
@@ -44,16 +46,7 @@ function Catalogo() {
     setSubcategoria("");
   }
 
-  function manejarAgregar(codigo) {
-    const producto = productos.find((p) => p.codigo === codigo);
-    const agregado = agregar(codigo, 1);
 
-    setAviso(
-      agregado
-        ? { variante: "success", mensaje: `"${producto.nombre}" se agregó a tu solicitud.` }
-        : { variante: "warning", mensaje: `No hay más stock disponible de "${producto.nombre}".` }
-    );
-  }
 
   return (
     <PlantillaPublica>
@@ -96,11 +89,6 @@ function Catalogo() {
         {error && <Alert variant="danger">{error}</Alert>}
         {cargando && <p className="text-muted">Cargando catálogo...</p>}
 
-        {aviso && (
-          <Alert variant={aviso.variante} dismissible onClose={() => setAviso(null)}>
-            {aviso.mensaje}
-          </Alert>
-        )}
 
         <p className="text-muted">
           {filtrados.length} {filtrados.length === 1 ? "producto" : "productos"}
@@ -108,10 +96,11 @@ function Catalogo() {
 
         <GrillaProductos
           productos={filtrados}
-          onAgregar={manejarAgregar}
+          onAgregar={agregarProducto}
           onVerDetalle={(codigo) => navigate(`/producto/${codigo}`)}
         />
       </Container>
+      <AvisoCarrito aviso={aviso} onCerrar={cerrarAviso} onVerCarrito={() => navigate("/carrito")} />
     </PlantillaPublica>
   );
 }

@@ -52,7 +52,8 @@ describe("DetalleProducto", () => {
     await userEvent.click(screen.getByRole("button", { name: "Agregar a la solicitud" }));
 
     // Assert
-    expect(await screen.findByText("Agregaste 1 a tu solicitud.")).toBeInTheDocument();
+    expect(await screen.findByText(/Agregado al carrito/)).toBeInTheDocument();
+    expect(screen.getByText(/se agregó a tu solicitud/)).toBeInTheDocument();
     expect(screen.getByLabelText("1 productos en el carrito")).toBeInTheDocument();
   });
 

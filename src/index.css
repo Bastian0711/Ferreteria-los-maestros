@@ -124,3 +124,19 @@ code {
     padding-right: 0.45rem !important;
   }
 }
+
+/* El contador del carrito "salta" cuando cambia la cantidad */
+@keyframes insignia-salto {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+.insignia-carrito {
+  display: inline-block;
+  animation: insignia-salto 0.4s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .insignia-carrito {
+    animation: none;
+  }
+}

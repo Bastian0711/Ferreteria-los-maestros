@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Container, Alert } from "react-bootstrap";
+import { Container } from "react-bootstrap";
 import { useNavigate, useParams } from "react-router-dom";
 import PlantillaPublica from "../components/templates/PlantillaPublica";
 import GrillaProductos from "../components/organisms/GrillaProductos";
@@ -8,6 +7,8 @@ import Boton from "../components/atoms/Boton";
 import { useTituloPagina } from "../hooks/useTituloPagina";
 import { useCatalogo } from "../context/CatalogoContext";
 import { useCarrito } from "../context/CarritoContext";
+import { useAgregarAlCarrito } from "../hooks/useAgregarAlCarrito";
+import AvisoCarrito from "../components/organisms/AvisoCarrito";
 import { filtrarProductos } from "../utils/filtros";
 import { conStockDisponible } from "../utils/carrito";
 
@@ -15,23 +16,14 @@ function Categoria() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { productos, categorias, cargando } = useCatalogo();
-  const { agregar, items } = useCarrito();
-  const [aviso, setAviso] = useState(null);
+  const { items } = useCarrito();
+  const { agregarProducto, aviso, cerrarAviso } = useAgregarAlCarrito(productos);
 
   const categoria = categorias.find((c) => c.id === id);
 
   useTituloPagina(categoria ? categoria.nombre : "Categoría no encontrada");
 
-  function manejarAgregar(codigo) {
-    const producto = productos.find((p) => p.codigo === codigo);
-    const agregado = agregar(codigo, 1);
 
-    setAviso(
-      agregado
-        ? { variante: "success", mensaje: `"${producto.nombre}" se agregó a tu solicitud.` }
-        : { variante: "warning", mensaje: `No hay más stock disponible de "${producto.nombre}".` }
-    );
-  }
 
   // Mientras llega el catálogo desde la API, todavía no se sabe si existe
   if (cargando) {
@@ -68,16 +60,11 @@ function Categoria() {
           {delaCategoria.length} {delaCategoria.length === 1 ? "producto" : "productos"}
         </p>
 
-        {aviso && (
-          <Alert variant={aviso.variante} dismissible onClose={() => setAviso(null)}>
-            {aviso.mensaje}
-          </Alert>
-        )}
 
         <GrillaProductos
           productos={delaCategoria}
           mensajeVacio="Esta categoría todavía no tiene productos."
-          onAgregar={manejarAgregar}
+          onAgregar={agregarProducto}
           onVerDetalle={(codigo) => navigate(`/producto/${codigo}`)}
         />
 
@@ -89,6 +76,7 @@ function Categoria() {
           />
         </div>
       </Container>
+      <AvisoCarrito aviso={aviso} onCerrar={cerrarAviso} onVerCarrito={() => navigate("/carrito")} />
     </PlantillaPublica>
   );
 }

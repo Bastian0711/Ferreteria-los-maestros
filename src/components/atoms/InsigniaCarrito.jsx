@@ -3,9 +3,11 @@ function InsigniaCarrito(props) {
 
     if (cantidad <= 0) return null;
 
+    // key={cantidad}: al cambiar la cantidad React crea el elemento de nuevo y la animación se repite
     return (
         <span
-            className="badge bg-warning text-dark ms-1"
+            key={cantidad}
+            className="badge bg-warning text-dark ms-1 insignia-carrito"
             aria-label={`${cantidad} productos en el carrito`}
         >
             {cantidad}

@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Container, Alert } from "react-bootstrap";
+import { Container } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import PlantillaPublica from "../components/templates/PlantillaPublica";
 import ListaCategorias from "../components/organisms/ListaCategorias";
@@ -8,6 +7,8 @@ import { useTituloPagina } from "../hooks/useTituloPagina";
 import { useAuth } from "../context/AuthContext";
 import { useCatalogo } from "../context/CatalogoContext";
 import { useCarrito } from "../context/CarritoContext";
+import { useAgregarAlCarrito } from "../hooks/useAgregarAlCarrito";
+import AvisoCarrito from "../components/organisms/AvisoCarrito";
 import { estaEnOferta } from "../utils/precios";
 import { conStockDisponible } from "../utils/carrito";
 
@@ -18,23 +19,14 @@ function Inicio() {
   const navigate = useNavigate();
   const { usuario } = useAuth();
   const { productos, categorias } = useCatalogo();
-  const { agregar, items } = useCarrito();
-  const [aviso, setAviso] = useState(null);
+  const { items } = useCarrito();
+  const { agregarProducto, aviso, cerrarAviso } = useAgregarAlCarrito(productos);
 
   const disponibles = conStockDisponible(productos, items);
   const ofertas = disponibles.filter(estaEnOferta).slice(0, CANTIDAD_POR_BLOQUE);
   const destacados = disponibles.filter((p) => p.destacado).slice(0, CANTIDAD_POR_BLOQUE);
 
-  function manejarAgregar(codigo) {
-    const producto = productos.find((p) => p.codigo === codigo);
-    const agregado = agregar(codigo, 1);
 
-    setAviso(
-      agregado
-        ? { variante: "success", mensaje: `"${producto.nombre}" se agregó a tu solicitud.` }
-        : { variante: "warning", mensaje: `No hay más stock disponible de "${producto.nombre}".` }
-    );
-  }
 
   return (
     <PlantillaPublica>
@@ -57,11 +49,6 @@ function Inicio() {
           </div>
         </div>
 
-        {aviso && (
-          <Alert variant={aviso.variante} dismissible onClose={() => setAviso(null)}>
-            {aviso.mensaje}
-          </Alert>
-        )}
 
         <section className="py-4">
           <h2 className="h3 mb-3">Categorías</h2>
@@ -74,17 +61,18 @@ function Inicio() {
         <SeccionProductos
           titulo="Ofertas"
           productos={ofertas}
-          onAgregar={manejarAgregar}
+          onAgregar={agregarProducto}
           onVerDetalle={(codigo) => navigate(`/producto/${codigo}`)}
           onVerTodos={() => navigate("/catalogo")}
         />
         <SeccionProductos
           titulo="Productos destacados"
           productos={destacados}
-          onAgregar={manejarAgregar}
+          onAgregar={agregarProducto}
           onVerDetalle={(codigo) => navigate(`/producto/${codigo}`)}
         />
       </Container>
+      <AvisoCarrito aviso={aviso} onCerrar={cerrarAviso} onVerCarrito={() => navigate("/carrito")} />
     </PlantillaPublica>
   );
 }
