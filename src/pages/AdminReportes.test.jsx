@@ -42,7 +42,7 @@ describe("AdminReportes", () => {
 
     // Assert
     expect(await screen.findByText("Total vendido")).toBeInTheDocument();
-    expect(screen.getByText("1 anulados")).toBeInTheDocument();
+    expect(screen.getByText("1 anulado")).toBeInTheDocument();
     expect(screen.getByText("MC001 · Cemento")).toBeInTheDocument();
     expect(screen.getByText("Carlos Maturana")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Stock crítico/ })).toBeInTheDocument();

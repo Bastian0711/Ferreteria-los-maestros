@@ -30,3 +30,16 @@ describe("TarjetaEstadistica", () => {
     expect(container.firstChild).toHaveClass("border-danger");
   });
 });
+
+describe("TarjetaEstadistica · tamaño del valor", () => {
+  it("usa display-6 por defecto y acepta otra clase para montos largos", () => {
+    // Arrange + Act
+    const { rerender } = render(<TarjetaEstadistica titulo="Total" valor="$208.460" />);
+
+    // Assert
+    expect(screen.getByText("$208.460")).toHaveClass("display-6", "text-nowrap");
+    rerender(<TarjetaEstadistica titulo="Total" valor="$208.460" claseValor="fs-3" />);
+    expect(screen.getByText("$208.460")).toHaveClass("fs-3");
+    expect(screen.getByText("$208.460")).not.toHaveClass("display-6");
+  });
+});

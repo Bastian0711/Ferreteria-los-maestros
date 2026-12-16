@@ -91,18 +91,18 @@ function AdminReportes() {
         <>
           <Row className="g-3 mb-4">
             <Col xs={12} sm={6} xl={3}>
-              <TarjetaEstadistica titulo="Total vendido" valor={formatoPesos.format(ventas.totalVendido)} variante="success"
+              <TarjetaEstadistica claseValor="fs-3" titulo="Total vendido" valor={formatoPesos.format(ventas.totalVendido)} variante="success"
                 detalle="Sin pedidos anulados" />
             </Col>
             <Col xs={12} sm={6} xl={3}>
-              <TarjetaEstadistica titulo="Pedidos" valor={ventas.pedidosVigentes}
-                detalle={`${ventas.cantidadPedidos - ventas.pedidosVigentes} anulados`} />
+              <TarjetaEstadistica claseValor="fs-3" titulo="Pedidos" valor={ventas.pedidosVigentes}
+                detalle={`${ventas.cantidadPedidos - ventas.pedidosVigentes} ${ventas.cantidadPedidos - ventas.pedidosVigentes === 1 ? "anulado" : "anulados"}`} />
             </Col>
             <Col xs={12} sm={6} xl={3}>
-              <TarjetaEstadistica titulo="Ticket promedio" valor={formatoPesos.format(ventas.ticketPromedio)} variante="info" />
+              <TarjetaEstadistica claseValor="fs-3" titulo="Ticket promedio" valor={formatoPesos.format(ventas.ticketPromedio)} variante="info" />
             </Col>
             <Col xs={12} sm={6} xl={3}>
-              <TarjetaEstadistica titulo="Cuenta corriente" valor={formatoPesos.format(ventas.totalCuentaCorriente)}
+              <TarjetaEstadistica claseValor="fs-3" titulo="Cuenta corriente" valor={formatoPesos.format(ventas.totalCuentaCorriente)}
                 variante="warning" detalle="Pago pendiente a fin de mes" />
             </Col>
           </Row>
