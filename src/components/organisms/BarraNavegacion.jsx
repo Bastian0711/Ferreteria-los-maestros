@@ -19,7 +19,7 @@ function BarraNavegacion(props) {
   }
 
   return (
-    <Navbar bg="dark" data-bs-theme="dark" expand="lg">
+    <Navbar bg="dark" data-bs-theme="dark" expand="lg" sticky="top">
       <Container>
         <Navbar.Brand href="/" onClick={(e) => ir(e, "/")}>
           Ferretería Los Maestros
