@@ -51,10 +51,16 @@ export const pedidosSimulados = {
     }
     return pedido;
   },
-  listarPedidos: async () => {
+  listarPedidos: async (opciones = {}) => {
     const usuario = sesionActual();
     const todos = [...bd.listarPedidos()].reverse();
     const esPersonal = usuario && (usuario.rol === "admin" || usuario.rol === "vendedor");
+    if (opciones.usuario) {
+      if (!esPersonal && (!usuario || String(usuario.id) !== String(opciones.usuario))) {
+        throw errorConEstado("Solo puedes ver tus propios pedidos.", 403);
+      }
+      return todos.filter((p) => String(p.usuarioId) === String(opciones.usuario));
+    }
     return esPersonal ? todos : todos.filter((p) => usuario && p.usuarioId === usuario.id);
   },
   cambiarEstadoPedido: async (numero, estado) => bd.actualizarEstadoPedido(numero, estado),

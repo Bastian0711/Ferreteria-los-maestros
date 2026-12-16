@@ -6,6 +6,7 @@ function Boton(props) {
             className={`btn btn-${variante}`}
             onClick={props.onClick}
             disabled={props.disabled || false}
+            aria-label={props["aria-label"]}
         >
             {props.texto}
         </button>

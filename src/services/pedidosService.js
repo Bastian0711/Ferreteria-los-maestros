@@ -44,9 +44,11 @@ export async function obtenerPedido(numero) {
   return adaptarPedido(await pedir(apiCatalogo.get(`/pedidos/${numero}`), "No encontramos la solicitud."));
 }
 
-// Cliente y contratista reciben solo los suyos; admin y vendedor, todos (más recientes primero)
-export async function listarPedidos() {
-  const datos = await pedir(apiCatalogo.get("/pedidos"), "No pudimos cargar los pedidos.");
+// Cliente y contratista reciben solo los suyos; admin y vendedor, todos (más recientes primero).
+// Con { usuario }, el personal recibe el historial de ese usuario (GET /pedidos?usuario=id).
+export async function listarPedidos(opciones = {}) {
+  const config = opciones.usuario ? { params: { usuario: opciones.usuario } } : undefined;
+  const datos = await pedir(apiCatalogo.get("/pedidos", config), "No pudimos cargar los pedidos.");
   return datos.map(adaptarPedido);
 }
 

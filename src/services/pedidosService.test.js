@@ -94,3 +94,17 @@ describe("pedidosService (API real)", () => {
     expect(servicio.siguienteEstado("Anulado")).toBeNull();
   });
 });
+
+describe("pedidosService.listarPedidos con usuario", () => {
+  it("pide el historial de un usuario con ?usuario", async () => {
+    // Arrange
+    apiCatalogo.get.mockReset();
+    apiCatalogo.get.mockResolvedValue({ data: [] });
+
+    // Act
+    await servicio.listarPedidos({ usuario: "4" });
+
+    // Assert
+    expect(apiCatalogo.get).toHaveBeenCalledWith("/pedidos", { params: { usuario: "4" } });
+  });
+});
